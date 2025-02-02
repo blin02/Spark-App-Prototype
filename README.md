@@ -14,6 +14,18 @@ Project structure:
 - service: service classes (business logic layer)
 - process: process used as main entries for Spark jobs
 
+Folder structure:
+- src
+  -> config
+  -> constant
+  -> container
+  -> proess
+  -> service
+  -> util
+- docs
+- setup
+- tests
+
 Used Modules and Libraries
 - Interface and Class implementation: Python's ABC module is used to achieve this. Link: https://docs.python.org/3.9/library/abc.html
 - Dependency Injection: DI can help manage different implementation in different situation/environments. The dependency-injector module is used for this purpose. Link: https://github.com/ets-labs/python-dependency-injector
