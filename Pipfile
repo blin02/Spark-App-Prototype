@@ -1,0 +1,23 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[pipenv]
+allow_prereleases = true
+
+[packages]
+pyspark = "3.5.6"
+boto3 = "1.39.9"
+dependency-injector = { version = "~=4.48.1", extras = ["yaml"] }
+great_expectations = "1.5.8"
+
+[dev-packages]
+pytest = "*"
+pytest-mock = "*"
+pytest-cov = "*"
+
+[requires]
+python_version = "3.11"
+python_full_version = "3.11.9"
+

@@ -1,0 +1,47 @@
+{
+    "name": "donation2_raw_suite",
+    "expectations": [
+        {
+            "type": "expect_table_columns_to_match_ordered_list",
+            "kwargs": {"column_list": ["donor_id", "event_id", "amount", "timestamp"]}
+        },
+        {
+            "type": "expect_column_values_to_not_be_null",
+            "kwargs": {"column": "donor_id"}
+        },
+        {
+            "type": "expect_column_values_to_be_of_type",
+            "kwargs": {
+                "column": "donor_id",
+                "type_": "StringType"
+            }
+        },
+        {
+            "type": "expect_column_values_to_not_be_null",
+            "kwargs": {"column": "event_id"}
+        },
+        {
+            "type": "expect_column_values_to_be_of_type",
+            "kwargs": {
+                "column": "event_id",
+                "type_": "StringType"
+            }
+        },
+        {
+            "type": "expect_column_values_to_not_be_null",
+            "kwargs": {"column": "amount"}
+        },
+        {
+            "type": "expect_column_values_to_be_of_type",
+            "kwargs": {
+                "column": "amount",
+                "type_": "DoubleType"
+            }
+        },
+        {
+            "type": "expect_column_values_to_not_be_null",
+            "kwargs": {"column": "timestamp"}
+        }
+    ],
+    "meta": { "great_expectations_version": "1.5.8" }
+}

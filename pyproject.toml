@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+pythonpath = [
+  "src"
+]
+
+addopts = "--cov=src --cov-report=term-missing"
+
+[tool.coverage.run]
+omit = [
+  "*/__init__.py"
+]
+
+[project]
+name = "spark_app_demo"
+version = "0.1.0"
+description = "An example project of Spark application"
+authors = [{ name="First Last", email="abc@xyz.com" }]
+readme = "README.md"
+requires-python = ">=3.8"
+
+dependencies = [
+  "pyspark~=3.5.6",
+  "boto3~=1.39.9",
+  "dependency-injector~=4.48.1",
+  "PyYAML~=6.0.2",
+  "great_expectations~=1.5.8"
+]

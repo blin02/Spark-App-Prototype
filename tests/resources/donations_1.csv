@@ -1,0 +1,7 @@
+donor_id, campaign_id, amount, timestamp
+donor_1, campain_1, 10, 2023-01-01T10:00:00Z
+donor_2, campain_1, 10, 2023-01-01T11:00:00Z
+donor_3, campain_1, 10, 2023-01-02T09:00:00Z
+donor_1, campain_2, 10, 2023-02-01T10:00:00Z
+donor_2, campain_2, 10, 2023-02-01T11:00:00Z
+donor_3, campain_3, 10, 2023-02-01T10:00:00Z

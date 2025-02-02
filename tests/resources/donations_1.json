@@ -1,0 +1,38 @@
+[
+  {
+    "donor_id": "donor_1",
+    "campaign_id": "campain_1",
+    "amount": "10",
+    "timestamp": "2023-01-01T10:00:00Z"
+  },
+  {
+    "donor_id": "donor_2",
+    "campaign_id": "campain_1",
+    "amount": "10",
+    "timestamp": "2023-01-01T11:00:00Z"
+  },
+  {
+    "donor_id": "donor_3",
+    "campaign_id": "campain_1",
+    "amount": "10",
+    "timestamp": "2023-01-02T09:00:00Z"
+  },
+  {
+    "donor_id": "donor_1",
+    "campaign_id": "campain_2",
+    "amount": "10",
+    "timestamp": "2023-02-01T10:00:00Z"
+  },
+  {
+    "donor_id": "donor_2",
+    "campaign_id": "campain_2",
+    "amount": "10",
+    "timestamp": "2023-02-01T11:00:00Z"
+  },
+  {
+    "donor_id": "donor_3",
+    "campaign_id": "campain_3",
+    "amount": "10",
+    "timestamp": "2023-02-01T10:00:00Z"
+  }
+]
