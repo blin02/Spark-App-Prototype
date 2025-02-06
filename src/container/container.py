@@ -5,7 +5,6 @@ from os.path import dirname, abspath
 from dependency_injector import providers, containers
 from dependency_injector.wiring import wire
 
-
 import apollo_common
 from apollo_common. service.base_service import BaseService
 from apollo common.service.decrypt_service import DecryptServiceGpgImpl
@@ -36,7 +35,6 @@ def get_env_config_module():
 
     return config_module
 
-
 class ServiceDispatcher:
     """
     This class mainly provides functions to get the right service based on the class type.
@@ -52,7 +50,6 @@ class ServiceDispatcher:
         """
         return [provider for provider in self.container.traverse(types=[providers.Singleton, providers.Factory]) 
                 if issubclass(provider.cls, apollo_comnon.service.base_service.Baseservice)]
-
 
     def get-service(self, cs):
         """
@@ -84,16 +81,13 @@ class Container(containers.DeclarativeContainer):
         else:
             #if env is not passed, grab the one from environment variable or use the default value
             env = os.environ.get(ENV_VARIABLE_KEY, DEFAULT_ENV)
-        
     
         # load config for specifc environment if it is NOT local. Local config is loaded from default settings
         if eny != DEFAULT_ENV:
+            env_config_module = get_env_config_module()
+            cls.config.from_dict(env_config_module.config)
         
-        
-        env_config_module = get_env_config_module()
-        cls.config.from_dict(env_config_module.config)
         return super(Container, cls).__new__(cls)
-
 
     self_ = providers.Self()
     config = providers.Configuration(strict=True)
@@ -102,91 +96,38 @@ class Container(containers.DeclarativeContainer):
     config.from_dict(default.config)
 
 
+    secret_service = providers.Singleton(SecretLockboxServiceImpl,
+                                         env=config common.env_actual,
+                                         lockbox_id=config.lockbox.lockbox_id,
+                                         vault_role=config.lockbox, vault_role)
 
+    spark_session_service = providers.Singleton(SparkSessionService,
+                                                secret_service=secret_service,
+                                                key_app_client_id=config.lackbox.key_apollo_app_client_id,
+                                                key_app_client_secret=config.lockbox.key_apollo_app_client_secret,
+                                                api_ur =config.dev_exchange.api_url,
+                                                api_env=config.common.env_actual)
 
+    decrypt_service = providers.Singleton(DecryptServiceGpgImpl, secret_service=secret_service)
+    encrypt_ service = providers.Singleton(EncryptServiceGpgImpl, secret. service-secret_service)
+    validation_service_enigma = providers.Singleton(ValidateEnigma)
+    remediation_service = providers.Singleton(ApolloRemediation)
+    remediation_service_java_udf = providers.Singleton(ApolloRemediationJavaUdf)
+    remediation_service_regex = providers.Singleton(ApoLloRemediationRegex)
+    enigma_biz_transformation_service = providers.Singleton(TransformEnigmaBizRaw)
+    enigma_txn_transformation_service = providers.Singleton(TransformEnigmaTxnRaW)
 
     gci buyer_transformation_service = providers Singleton(TransformGciBuyerDetailsRaw)
-    gci merchant_summary_transformation_ service
-    gci _mercahnt_details_ transformat ion_service
-    providers.Singleton(TransformGciMerchantSummaryRaw)
-    providers.Singleton(TransformGciMerchantDetailsRaw)
-    zoominfo_cardability_hq_transformation_service
-    zoominfo_cardability_branch_transformation_service
-    providers Singleton(TransformZoomInfoCardabilityHQ)
-    zi_transformation_service providers.Singleton(TransformZoominfoRaw)
-    providers.Singleton(TransformZoomInfoCardabilityBranch)
-    zi_es hq_transformation_service
-    providers.Singleton(TransformZoominfoToEverstringHQ)
-    zi es branch_ trans- format: ion service
-    
-    
-    
-    
-    
-    
-    
-    secret_
-    
-    
-    spark_session_service
-    
-    
-    decrypt_service
-    providers.Singleton(DecryptServiceGpgImpl, secret_service=secret_service)
-    encrypt_ service = providers.Singleton(EncryptServiceGpgImpl, secret. service-secret_service)
-    validation_service_enigma
-    providers.Singleton(ValidateEnigma)
-    remediation_service = providers.Singleton(ApolloRemediation)
-    remediation_service_java_udf
-    providers.Singleton(ApolloRemediationJavaUdf)
-    remediation_service_regex
-    providers.Singleton(ApoLloRemediationRegex)
-    enigma_biz_transformation_service
-    providers.Singleton(TransformEnigmaBizRaw)
-    enigma_txn_transformation_service
-    providers.Singleton(TransformEnigmaTxnRaW)
-    
-    
+    gci merchant_summary_transformation_ service = providers.Singleton(TransformGciMerchantSummaryRaw)
+    gci _mercahnt_details_ transformat ion_service = providers.Singleton(TransformGciMerchantDetailsRaw)
+
+    zoominfo_cardability_hq_transformation_service = providers Singleton(TransformZoomInfoCardabilityHQ)
+    zoominfo_cardability_branch_transformation_service = providers.Singleton(TransformZoomInfoCardabilityBranch)
+
+    zi_transformation_service = providers.Singleton(TransformZoominfoRaw)
+    zi_es_hq_transformation_service = providers.Singleton(TransformZoominfoToEverstringHQ)
+    zi_es_branch_transformation_service = providers.Singleton(TransformZoominfoToEverstringBranch)
+
     grayhair_transformation_service = providers.Singleton(TransformGrayhairRaw)
-    providers.Singleton(TransformZoominfoToEverstringBranch)
-    schema_validation service
-    dispatcher: ServiceDispatcher
-    
-    
-    
-    
-    service
-    
-    
-    providers.Singleton(SecretLockboxServiceImpl,
-    env=config common.env_actual,
-    lockbox_id=config.lockbox.lockbox_id
-    vault_role=conf 1g. lockbox, vault_ _role)
-    
-    
-    
-    
-    providers.Singleton(SparkSessionService,
-    secret_service=secret_service,
-    
-    
-    providers.Singleton(SchemaValidation)
-    providers.Singleton(Servicepispatcher.
-    
-    
-    key_app_client_id=config.lackbox.key_apollo_app_client_id,
-    key ,app_client secret=conf; 19. lockbox.key _apollo_ app_ client secret,
-    api_ur =config
-    dev_
-    
-    
-    exchange.api_url
-    api_env=config.common.env_actual
-    
-    
-    self_
-    
-    
-    more
-
-
+    schema_validation_service = providers.Singleton(SchemaValidation)
+    dispatcher: ServiceDispatcher = providers.Singleton(Servicepispatcher, __self__)
