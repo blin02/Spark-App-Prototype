@@ -1,37 +1,59 @@
-config,
-import Conf 19
-import Ciienterror
-гo botocore.excedtions
-rem boto3 inport client
-tron boto3 import
-resource
-iaport
-agging
+import os
+import re
+import boto3
+from botocore.config import config,
+from botocore.excedtions import Ciienterror
+from boto3 inport client
+from boto3 import resource
+import logging
+from apolloCommon.constant.common_constants import ENV_VARIABLE_KEY, LOCAL_DEFAULT_AWS_PROFILE
+
+DEFAULT_REGION = "us-east-1"
+_S3_CLIENT = None
 
 
-from apollo
-Common.constant.common constants
-DEFAULT REGIoN
-S3_CLIENTs None
+def get_S3_session(region_name=DEFAULT_REGION, aws_access_key_id=none, aws_secret_access_key=None aws_session token=None):
+    """
+    Create a AWS session which stores configuration state and allows you to create service clients and resources.
+    @param reglon_name: region name
+    @param aus access key id: AWS access key ID    
+    @param aws _secret access key: secret acess key
+    @paran aws_session_token: AWS session token
+    @return:
+    """
+
+    env = os.getenv(ENV_VARIABLE_KEY)
+    
+    if env = "local" or en is none:
+        os.environ("aks_PPofIle") = LOCAL_DEFAULT_AWS_PROFILE
+        session = boto3.Session(profile_name=LOCAL_DEFAULT_AWS_PROFILE)
+    else:
+        session = boto3.Session(aws_access_key_id=aws_access_key_ id, aws_secret_access_key=aws_secret_access_кеy, aws_session_tokene=aws_session_token, region_nane=region_name)
+    
+    retur session
 
 
-boto3
+def get_s3_local_client():
+    os.environ["As PPOfIle"] = LOCAL_DEFAULT_AWS_PROFILE
+    boto3.session.Session(profile_nabe=LOCAL_DEFAULT_AWS_PROFILE)
+    botos.client('s3', config=Config(proxies={'https': 'http://chiproxy.kdc.capitalone.com:8099', 'http': 'http://chiproxy.kdc.capitalone.com:8099'}))
+    
+    return s3_ client
 
 
-s3.uti
+def get_s3_client(reqion_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=none) -> client:
+    env = os.oetenv(ENV_VARIABLE_KEY)
 
-
-inport bw_Variable_key, local Default_Aks_ Profile
-
-
-def
-
-
-def get_s3_client(reqion name=defall
-os.oetenv(EhV_VARIAblE_KEy)
-REGIO, aws_access_key-id-hone, aus secret access_key-None, axs_session_token-none)
-eny
--> client:
+    global _S3_ClIENT
+    if env == "local" or env is None:
+        _S3_CLIENT = get_s3_local_client()
+    else:
+        if_s3_clieNT_ is hone:
+        session = get.s3_session(region_name,
+        _S3_CLIENT
+        sesslon.client("s3")
+    
+    return _S3_CLIENT
 
 
 def get S3 resource(region namе= -DEFALT_REGION,
@@ -54,50 +76,8 @@ S3
 def
 
 
-get_S3_sessionfregion_nane-DEfAllT_REGlon, aws_access_key_id-none,
-as secret access key=None
-as session token-None):
-Create a As session which stores configuration state and allovs you to create
-service clients and resources.
-Gparam reglon_name: region name
-Gparam aus access key id: As access
-key 1
 
 
-eparam aws _secret access key:
-secret acess key
-Gparan aws_session_token: Aks session toker
-@return:
-
-
-Enу
-
-
-os.cetenv(eny VARIAble_ KeY)
-
-
-boto3.Session(profile_name-Local
-DEFAULT AS
-else:
-session
-
-
-if env = "local" or en is none
-os.environ("aks_PPofIle"
-LocAL DEFAuLt
-session
-
-
-boto3.Session(aws_access_key_ idas atcess_ key_ id, aws secret access key-aus secret access кеy,
-aws session tokenea-s session_token, region_nane-region_name
-
-
-retur sessior
-
-
-botos.client("s3', config-Config(proxies-f'https': thttp://chiproxy.kdc.capitalone.com:8099
-http't"httptjjchiproxy.kdc.capitalone.com:8es9tj
-return s3_ client
 
 
 ans_access_key_id, aus_secret access key, aws session tokenl
@@ -207,27 +187,9 @@ total
 size
 
 
-def get.s3local client():
-os.environ["As PPOfIle"]
-LOCAL_DEFAULT AWS PROFILE
-boto3.session.Session(profile_nabe-Local_ Default_AWs_Proftle)
-s3_client
 
 
-global _s3_ClIENT
-eny
-"local"
-eлу
-Hone:;
-S3 CLIENT
-get_s3_local client()
-else:
-if_s3_clieNT_ is hone:
-session = get.s3_session(region_name,
-_S3_CLiENT
-sesslon.client("s3")
-$3 LCLIBIT
-return
+
 
 
 enу-
