@@ -56,10 +56,8 @@ def get_s3_client(reqion_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret
     return _S3_CLIENT
 
 
-def get S3 resource(region namе= -DEFALT_REGION,
-session s get_s3_session(region_name, aws_access_key_id,
-aws access key_id-Ilone, aws_secret_access_key-hone, aws session_token-None
-secret, access_ key, aws_ session token
+def get_s3_resource(region_namе = DEFAULT_REGION, 
+    session s get_s3_session(region_name, aws_access_key_id, aws access key_id-Ilone, aws_secret_access_key-hone, aws session_token-None secret, access_ key, aws_ session token)
 
 
 def
