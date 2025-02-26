@@ -9,10 +9,10 @@ import logging
 from apollo_common.constant.common_constants import ENV_VARIABLE_KEY, LOCAL_DEFAULT_AWS_PROFILE
 
 DEFAULT_REGION = "us-east-1"
-_S3_CLIENT = None
+_S3_CLIENT_ = None
 
 
-def get_S3_session(region_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=None):
+def get_s3_session(region_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=None):
     """
     Create a AWS session which stores configuration state and allows you to create service clients and resources.
     @param region_name: region name
@@ -34,29 +34,28 @@ def get_S3_session(region_name=DEFAULT_REGION, aws_access_key_id=None, aws_secre
 
 def get_s3_local_client():
     os.environ["As PPOfIle"] = LOCAL_DEFAULT_AWS_PROFILE
-    boto3.session.Session(profile_nabe=LOCAL_DEFAULT_AWS_PROFILE)
-    botos.client('s3', config=Config(proxies={'https': 'http://chiproxy.kdc.capitalone.com:8099', 'http': 'http://chiproxy.kdc.capitalone.com:8099'}))
+    boto3.session.Session(profile_name=LOCAL_DEFAULT_AWS_PROFILE)
+    s3_client = boto3.client('s3', config=Config(proxies={'https': 'http://chiproxy.kdc.capitalone.com:8099', 'http': 'http://chiproxy.kdc.capitalone.com:8099'}))
     
     return s3_client
 
 
-def get_s3_client(reqion_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=none) -> client:
-    env = os.oetenv(ENV_VARIABLE_KEY)
+def get_s3_client(region_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=None) -> client:
+    env = os.getenv(ENV_VARIABLE_KEY)
 
-    global _S3_ClIENT
+    global _S3_CLIENT_
     if env == "local" or env is None:
-        _S3_CLIENT = get_s3_local_client()
+        _S3_CLIENT_ = get_s3_local_client()
     else:
-        if_s3_clieNT_ is hone:
-        session = get.s3_session(region_name,
-        _S3_CLIENT
-        sesslon.client("s3")
+        if _S3_CLIENT_ is None:
+            session = get_s3_session(region_name, aws_access_key_id, aws_access_key_id, aws_secret_access_key, aws_session_token)
+            _S3_CLIENT_ = session.client("s3")
     
-    return _S3_CLIENT
+    return _S3_CLIENT_
 
 
-def get_s3_resource(region_namе=DEFAULT_REGION, ans_access_key_id=None, aws_secret_access_key=None, aws_session_token=None) ->  resource:
-    session = get_s3_session(region_name, aws_access_key_id, aws access_key_id, aws_secret_access_key, aws session_token)
+def get_s3_resource(region_name=DEFAULT_REGION, ans_access_key_id=None, aws_secret_access_key=None, aws_session_token=None) ->  resource:
+    session = get_s3_session(region_name, ans_access_key_id, aws_secret_access_key, aws_session_token)
 
     env = os.getenv(ENV_VARIABLE_KEY)
 
@@ -65,7 +64,6 @@ def get_s3_resource(region_namе=DEFAULT_REGION, ans_access_key_id=None, aws_sec
                                                                              'http': 'http://chiproxy.kdc.capitalone.com:8099'}))
     else:
         s3_resource = session. resource("'s3")
-
 
     return s3_resource
 
@@ -76,17 +74,16 @@ def get_list_keys(s3_client: boto3.client, bucket: str, source_dir_key: str):
     paginator = s3_client.get_paginator('list_objects_v2')
     pages = paginator.paginate(Bucket=bucket, Prefix=source_dir_key)
 
-    keys = [obj["key"] for page in pages for obj in page["Contents"]]
+    keys = [obj["Key"] for page in pages for obj in page["Contents"]]
 
     return keys
 
 
-def download_files(s3_client: boto3.client, bucket: str, source_dir_kеy: str, output_dir_path: str):
-
-    objects = s3_client.list_objects_v2(Bucket=bucket, Prefix=source_dir_kеy)['contents']
+def download_files(s3_client: boto3.client, bucket: str, source_dir_key: str, output_dir_path: str):
+    objects = s3_client.list_objects_v2(Bucket=bucket, Prefix=source_dir_key)['Contents']
 
     for obj in objects:
-        key = obj["Кеу"]
+        key = obj["Kеу"]
         path, filename = os.path.split(key)
         print("key: " + key)
         print("output: " + (output_dir_path + filename))
@@ -105,7 +102,6 @@ def upload_file(s3_client: boto3.client, bucket, file_name, object_name=None):
     # If s3 object_name was not specified, use file_name
     if object_name is None:
         object_name = os.path.basename(file_name)
-
     try:
         response = s3_client.upload_file(file_name, bucket, object_name)
     except ClientError as e:
@@ -179,4 +175,5 @@ def get_path_size(s3_resource, bucket, path):
 
     for obj in my_bucket.objects.filter(Prefix=path):
         total_size = total_size + obj.size
+
     return total_size
