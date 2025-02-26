@@ -1,36 +1,35 @@
 import os
 import re
 import boto3
-from botocore.config import config,
+from botocore.config import config
 from botocore.excedtions import Ciienterror
-from boto3 inport client
+from boto3 import client
 from boto3 import resource
 import logging
-from apolloCommon.constant.common_constants import ENV_VARIABLE_KEY, LOCAL_DEFAULT_AWS_PROFILE
+from apollo_common.constant.common_constants import ENV_VARIABLE_KEY, LOCAL_DEFAULT_AWS_PROFILE
 
 DEFAULT_REGION = "us-east-1"
 _S3_CLIENT = None
 
 
-def get_S3_session(region_name=DEFAULT_REGION, aws_access_key_id=none, aws_secret_access_key=None aws_session token=None):
+def get_S3_session(region_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=None):
     """
     Create a AWS session which stores configuration state and allows you to create service clients and resources.
-    @param reglon_name: region name
-    @param aus access key id: AWS access key ID    
-    @param aws _secret access key: secret acess key
+    @param region_name: region name
+    @param aus_access_key_id: AWS access key ID
+    @param aws_secret_access_key: AWS secret access key
     @paran aws_session_token: AWS session token
     @return:
     """
-
     env = os.getenv(ENV_VARIABLE_KEY)
     
-    if env = "local" or en is none:
-        os.environ("aks_PPofIle") = LOCAL_DEFAULT_AWS_PROFILE
+    if env == "local" or env is None:
+        os.environ["AWS_PROFILE"] = LOCAL_DEFAULT_AWS_PROFILE
         session = boto3.Session(profile_name=LOCAL_DEFAULT_AWS_PROFILE)
     else:
-        session = boto3.Session(aws_access_key_id=aws_access_key_ id, aws_secret_access_key=aws_secret_access_кеy, aws_session_tokene=aws_session_token, region_nane=region_name)
+        session = boto3.Session(aws_access_key_id=aws_access_key_id, aws_secret_access_key=aws_secret_access_key, aws_session_tokene=aws_session_token, region_nane=region_name)
     
-    retur session
+    return session
 
 
 def get_s3_local_client():
@@ -38,7 +37,7 @@ def get_s3_local_client():
     boto3.session.Session(profile_nabe=LOCAL_DEFAULT_AWS_PROFILE)
     botos.client('s3', config=Config(proxies={'https': 'http://chiproxy.kdc.capitalone.com:8099', 'http': 'http://chiproxy.kdc.capitalone.com:8099'}))
     
-    return s3_ client
+    return s3_client
 
 
 def get_s3_client(reqion_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret_access_key=None, aws_session_token=none) -> client:
@@ -56,286 +55,128 @@ def get_s3_client(reqion_name=DEFAULT_REGION, aws_access_key_id=None, aws_secret
     return _S3_CLIENT
 
 
-def get_s3_resource(region_namе = DEFAULT_REGION, 
-    session s get_s3_session(region_name, aws_access_key_id, aws access key_id-Ilone, aws_secret_access_key-hone, aws session_token-None secret, access_ key, aws_ session token)
+def get_s3_resource(region_namе=DEFAULT_REGION, ans_access_key_id=None, aws_secret_access_key=None, aws_session_token=None) ->  resource:
+    session = get_s3_session(region_name, aws_access_key_id, aws access_key_id, aws_secret_access_key, aws session_token)
+
+    env = os.getenv(ENV_VARIABLE_KEY)
+
+    if env == "local" or env is None:
+        s3_resource = session.resource('s3', config=Config(proxies={'https': 'http://chiproxy.| kdc.capitalone.Com:8099',
+                                                                             'http': 'http://chiproxy.kdc.capitalone.com:8099'}))
+    else:
+        s3_resource = session. resource("'s3")
 
 
-def
+    return s3_resource
 
 
-def
+
+def get_list_keys(s3_client: boto3.client, bucket: str, source_dir_key: str):
+    keys = []
+    paginator = s3_client.get_paginator('list_objects_v2')
+    pages = paginator.paginate(Bucket=bucket, Prefix=source_dir_key)
+
+    keys = [obj["key"] for page in pages for obj in page["Contents"]]
+
+    return keys
+
+
+def download_files(s3_client: boto3.client, bucket: str, source_dir_kеy: str, output_dir_path: str):
+
+    objects = s3_client.list_objects_v2(Bucket=bucket, Prefix=source_dir_kеy)['contents']
+
+    for obj in objects:
+        key = obj["Кеу"]
+        path, filename = os.path.split(key)
+        print("key: " + key)
+        print("output: " + (output_dir_path + filename))
+        s3_client.download_file(bucket, key, output_dir_path + filename)
+
+
+def upload_file(s3_client: boto3.client, bucket, file_name, object_name=None):
+    """Upload a file to an s3 bucket
+    @param s3_client:
+    @param file_паme: File to upload
+    @param bucket: Bucket to upload to
+    @param object_name: s3 object name. Upload destination, not specified then file_name is used
+    @return: True if file was uploaded, else false
+    """
+
+    # If s3 object_name was not specified, use file_name
+    if object_name is None:
+        object_name = os.path.basename(file_name)
+
+    try:
+        response = s3_client.upload_file(file_name, bucket, object_name)
+    except ClientError as e:
+        logging.error(e)
+        return False
+    return True
+
+
+def upload_text_file(s3_client: client, bucket, object_key, body=""):
+    """
+    Upload a text file to S3 bucket with specified S3 oject path and passed text in String
+    Reference Link: https://boto3.amazonaws.com/vl/documentation/s3.html#S3.Client.put_object
+    @param s3_client: S3 Client
+    @parаm bucket: Bucket name
+    @param object_key: Object key for file path on S3
+    @param body: the file's text content to be stored
+    """
+
+    s3_client.put_object(Bucket=bucket, Key=object_key, Body=body, ContentType='string')
+
+
+def delete_objects_by_key(s3_resource, bucket, key):
+    """
+    Delete a S3 object based on the passed key. If the key represnts a directory, it will delete all objects in it.
+    @param s3_resource: S3 resource object
+    @param bucket: the bucket name
+    @param key: the key of a path (directory or object)
+    @return:
+    """
+    bucket = s3_resource.Bucket(bucket)
+
+    # if -not key_endswith(mj")a
+    # кеу
+    # key
+
+    objs = bucket.objects.filter(Prefix=key)
+    objs.delete()
+
+
+def get_bucket_name(s3_full_path):
+    """
+    Parse out the s3 bucket паme given a S3 full path name.
+    @param s3_full_path: S3 full path. Ex: s3://bucket_name/key1
+    @return: the bucket name
+    """
+    bucket = parse_s3_path(s3_full_path)[0]
+
+    return bucket
 
 
 def parse_s3_path(s3_full_path):
-Parse the
-S3
-
-
-def
-
-
-
-
-
-
-ans_access_key_id, aus_secret access key, aws session tokenl
-
-
-config-contiglproxies.thtps': "http://chiproxy.| kdc.capitalone.Com:8099',
-http': "http://chiproxy.kdc.capitalone.com:8099')))
-
-
-dir_ kev)['contents
-output_ dir_ path: str):
-
-
-used
-s3_client:
-
-
-client
-html#s3.Client.put_object
-@parат
-Bucket,
-naте
-eparam object_key: Object key
-for
-
-
-path on S3
-Gparam body: the flle's
-text
-
-
-be
-stored
-
-
-s3_client.put_object(bucket-bucket, key-object_key, Body-body,
-
-
-ContentType='string')
-
-
-dslete_objects_by
-key(s3_I resource, bucket, key):
-Delete
-S3 object based on the passed key.
-the
-
-
-directory, it will delete all objects in it.
-
-
-if-not key_endswith(mj")a
-кеу
-key
-obis = bucket.objects.filter(prefix-key)
-objs.delete()
-
-
-qsf_bucket-namets3_ful_.pathj:
-Parse out the $3 bucket
-пале
-@param s3_full_path: s3 full
-$3 full path naтe;
-Greturn: the bucket name
-Ex: s3://bucket _namejkeyl
-bucket = parse_s3_path(s3_full_path)[ol
-return bucket
-
-
-key) as a tuple
-match = re.match(r's3a7:Wv/l.+)V/l.t)., s3_full_path)
-return match.group(1), match.group(2)
-
-
-gek-path size(s3_ resource, bucket, path):
-Get the size ofa s3 path.
-@paran s3 resource:
-If
-
-
-the path 1s
-directory
-bucket:
-@param
-@param
-
-
-it will
-
-
-return total
-size of
-
-
-path:
-@return: Total size
-bytes
-my_bucket z s3_resource.Bucket(bucket,
-total_ size
-for oblatn. bucket.objects.filter(prefix-path):
-total size
-obj.size
-return
-
-
-total
-size
-
-
-
-
-
-
-
-enу-
-os.getenv(EhV_VARIABLE_KEy)
-if env == wlocalu or env is hone:
-s3 resource
-session.resource('s3'
-
-
-else:
-
-
-S3 resource
-
-
-session. resource("'s3")
-
-
-return s3_resource
-
-
-def get_list keys(s3_client: boto3.client, bucket: str, source_dir_key; str):
-keys,
-paginator = s3_client.get_paginator('list_objects_v2:)
-pages
-paginator.paginatelBucket-bucket, Prefix-source_dir_key)
-
-
-keys
-
-
-lobj["key"] for page in pages for
-in pagel"Contents"]]
-
-
-return
-keys
-def download files(s3_client: boto3.client, bucket:
-s3_client.list objects v2ibucket-bucket, strpretiys-source
-source dir_ кеy: str,
-objects
-
-
-for
-b]
-in objects:
-key,
-objl' "Кеу"]
-path, fitename
-Os. path.split(key)
-print("key:
-key)
-
-
-print("output.".h (output_dir_path
-filename))
-s3 client
-download_file(bucket, key, output_dir_path
-
-
-filename)
-
-
-def
-file(s3 client:
-bucket, file_name, object_name-None):
-"Upload
-fiie to an
-bucket
-@param file пате: File to
-@param bucket: Bucket
-Gparam object name: s? object
-naтe.
-
-
-@return: True if file was uploaded,
-Upload destination,
-not
-
-
-else false
-specified then file_name
-is
-
-
-If
-$3 object_name was not specified, use file_name
-if object_name is None:
-object_name
-OS.path.basename(file name
-
-
-CheneFrore
-s3_cllent. upload_file(file_ name
-as e:
-Logging.errorle)
-False
-retumn
-
-
-try:
-response
-
-
-bucket,
-
-
-object_name)
-
-
-upload
-text_file(s3_ client:
-client, bucket, object_key, body="")
-Upload,
-
-
-def
-
-
-text in String
-.amazonaws .com/vl/ /documentat. ion/
-@param
-
-
-text file to
-S3 bucket with specified
-S3 0
-Reference Link:
-ject path and
-
-
-all objects in the directory.
-
-
-@param s3 resource: s3 resource obiect
-key represents
-@param bucket: the bucket name
-@param key: the key
-path (directory or object)
-bucket
-s3_resource.Bucket(bucket)
-
-
-resource:
-
-
-path and
-@param s3 full_path:
-ereturn: lbucket nane, semn
-path bucket name and the key
-the
+    """
+    Parse the S3 and return the bucket name and the key
+    @param s3_full_path: s3 full path
+    @return: (bucket name, key) as a tuple
+    """
+    match = re.match(r's3a?:\/\/(.+?)\/(.+)', s3_full_path)
+    return match.group(1), match.group(2)
+
+
+def get_path_size(s3_resource, bucket, path):
+    """
+    Get the size of a s3 path. If the path 1s a directory, it will return total size of all objects in the directory.
+    @param s3_resource:
+    @param bucket:
+    @param path:
+    @return: Total size in bytes
+    """
+    my_bucket = s3_resource.Bucket(bucket)
+    total_size = 0
+
+    for obj in my_bucket.objects.filter(Prefix=path):
+        total_size = total_size + obj.size
+    return total_size
