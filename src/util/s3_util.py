@@ -1,12 +1,12 @@
 import os
 import re
 import boto3
-from botocore.config import config
-from botocore.excedtions import Ciienterror
+from botocore.config import Config
+from botocore.exceptions import ClientError
 from boto3 import client
 from boto3 import resource
 import logging
-from apollo_common.constant.common_constants import ENV_VARIABLE_KEY, LOCAL_DEFAULT_AWS_PROFILE
+from constant.common_constants import ENV_VARIABLE_KEY, LOCAL_DEFAULT_AWS_PROFILE
 
 DEFAULT_REGION = "us-east-1"
 _S3_CLIENT_ = None
