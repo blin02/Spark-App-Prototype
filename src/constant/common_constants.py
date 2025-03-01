@@ -1,1 +1,8 @@
-more to come
+
+ARGS_KEY_VALUE_PAIR_HELP = ""
+
+DEFAULT_ENV = "local"
+
+ENV_VARIABLES_KEY = "??"
+
+LOCAL_DEFAULT_AWS_PROFILE = "??"
