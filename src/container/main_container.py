@@ -108,6 +108,8 @@ class Container(containers.DeclarativeContainer):
     #                                             api_ur =config.dev_exchange.api_url,
     #                                             api_env=config.common.env_actual)
 
+
+
     # decrypt_service = providers.Singleton(DecryptServiceGpgImpl, secret_service=secret_service)
     # encrypt_ service = providers.Singleton(EncryptServiceGpgImpl, secret. service-secret_service)
     # validation_service_enigma = providers.Singleton(ValidateEnigma)
