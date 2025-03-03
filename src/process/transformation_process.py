@@ -30,7 +30,7 @@ def main(spark, s3_source_path, s3_output_path, onelake_output_path, data_source
     df = spark_util.read_dataframe(spark, s3_source_path, file_type, read_options)
 
 
-    df_transformed = transform_service.transform_dataframe(df, *kwargs)
+    df_transformed = transform_service.transform_dataframe(df, **kwargs)
 
 
     if s3_output_path:
