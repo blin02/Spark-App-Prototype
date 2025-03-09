@@ -15,7 +15,7 @@ class TransformEnigmaBizRaw(TransformService):
         """
         This function performs transformation for Enigma business data.
         @param df: Dataframe object of the data source
-        @param delivery_date: Date in string type, must be one of these date formats:
+        @param delivery_date: Date in string type, must be one of these date formats: YYYYMMDD or YYYY-MM-DD
         @return: Dataframe object of the transformed data
         """
 
