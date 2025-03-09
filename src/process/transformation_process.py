@@ -24,7 +24,7 @@ def main(spark, s3_source_path, s3_output_path, onelake_output_path, data_source
 
 
 
-    transform_service: TransformService = container.dispatcher().get_service(TRANSFORM_SERVICE_MAPPER[data_source])()
+    transform_service: TransformService = container.dispatcher.get_service(TRANSFORM_SERVICE_MAPPER[data_source])()
 
 
     df = spark_util.read_dataframe(spark, s3_source_path, file_type, read_options)

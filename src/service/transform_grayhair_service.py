@@ -9,7 +9,7 @@ from service.transform_service import TransformService
 from constant.transformation_constants import RULE_DESCRIPTION_MAPPING
 
 
-class TransformGrayhairaw(TransformService):
+class TransformGrayhairRaw(TransformService):
 
     def __init__(self):
         super().__init__()

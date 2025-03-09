@@ -5,21 +5,8 @@ from os.path import dirname, abspath
 from dependency_injector import providers, containers
 from dependency_injector.wiring import wire
 from service.base_service import BaseService
-# from service.decrypt_service import DecryptServiceGpgImpl
-# from service.encrypt_service import EncryptServiceGpgImpl
-# from service.validation enigma_service import ValidateEnigma
-# from service.secret_service import SecretLockboxServiceImpl
-# from service.remediation_service import ApolloRemediation
-# from service. remediation service_ Java udf import Apol loRened iat ionJavaUdf
-# from service.remediation_service_regex import ApolloRemediationRegex
-# from service.transform_enigma_service import TransformEnigmaBizRaw, TransformEnigmaTxnRaw
-# from service.transform_gci_service import TransformGciBuyerDetailsRaw, TransformGciMerchantDetailsRaw, TransformGc
-# from service.transform_zoom_cardability import TransformzoomInfoCardabilityHQ,TransformZoomInfoCardabilityBranch
-# from service.transform grayhair. service
-# from service.transform_zoominfo_service import TransformZoominfoRaw, TransformZoominfoToEverstringHQ, TransformZoor
-# import TransformGrayhairRaw
-# from service.spark session_service import SparkSessionService
-# from service.schema_validation_service import SchemaValidation
+from service.transform_enigma_service import TransformEnigmaBizRaw
+from service.transform_grayhair_service import TransformGrayhairRaw
 from config import default
 from constant.common_constants import DEFAULT_ENV, ENV_VARIABLE_KEY
 
@@ -109,6 +96,9 @@ class Container(containers.DeclarativeContainer):
     #                                             api_env=config.common.env_actual)
 
 
+    enigma_biz_transformation_service = providers.Singleton(TransformEnigmaBizRaw)
+    grayhair_transformation_service = providers.Singleton(TransformGrayhairRaw)
+
 
     # decrypt_service = providers.Singleton(DecryptServiceGpgImpl, secret_service=secret_service)
     # encrypt_ service = providers.Singleton(EncryptServiceGpgImpl, secret. service-secret_service)
@@ -116,20 +106,8 @@ class Container(containers.DeclarativeContainer):
     # remediation_service = providers.Singleton(ApolloRemediation)
     # remediation_service_java_udf = providers.Singleton(ApolloRemediationJavaUdf)
     # remediation_service_regex = providers.Singleton(ApoLloRemediationRegex)
-    # enigma_biz_transformation_service = providers.Singleton(TransformEnigmaBizRaw)
-    # enigma_txn_transformation_service = providers.Singleton(TransformEnigmaTxnRaW)
-    #
-    # gci buyer_transformation_service = providers Singleton(TransformGciBuyerDetailsRaw)
-    # gci merchant_summary_transformation_ service = providers.Singleton(TransformGciMerchantSummaryRaw)
-    # gci _mercahnt_details_ transformat ion_service = providers.Singleton(TransformGciMerchantDetailsRaw)
-    #
-    # zoominfo_cardability_hq_transformation_service = providers Singleton(TransformZoomInfoCardabilityHQ)
-    # zoominfo_cardability_branch_transformation_service = providers.Singleton(TransformZoomInfoCardabilityBranch)
-    #
-    # zi_transformation_service = providers.Singleton(TransformZoominfoRaw)
-    # zi_es_hq_transformation_service = providers.Singleton(TransformZoominfoToEverstringHQ)
-    # zi_es_branch_transformation_service = providers.Singleton(TransformZoominfoToEverstringBranch)
-    #
-    # grayhair_transformation_service = providers.Singleton(TransformGrayhairRaw)
+
+
     # schema_validation_service = providers.Singleton(SchemaValidation)
-    # dispatcher: ServiceDispatcher = providers.Singleton(Servicepispatcher, __self__)
+
+    dispatcher: ServiceDispatcher = providers.Singleton(ServiceDispatcher, __self__)
