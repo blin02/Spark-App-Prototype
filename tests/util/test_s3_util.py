@@ -62,3 +62,40 @@ def test_get_s3_local_client(mocked_func):
     assert s3_response == response
     assert str(type(s3_util.get_s3_local_client())) == "<class 'botocore.client.S3'>"
 
+@mock.patch(apollo common.util.s3_util.get_s3.session.
+@mock.patch(apollo_common.util.s3_util.get_s3_local_client')
+def test_get_client (mocked funca. nocked funcb):
+s3_client = botocore.session.get_session().create_client('s3" config=Config(proxies=
+f'https'
+'http://chiproxy.kde.capitalone.com:8099°
+session boto3.Session(aws_access_key_id="aws_access_key_id", aws_secret_access_key="aws_secret_access_key"'
+'http': "http://chiproxy.kdc.capitalone.com:802%"]))
+aws-session token-"aws_session_token", region_name="us-oast-1")
+
+
+58
+
+
+mocked_funcA.return_vale = s3_client
+my_module_s3_client = s3_util.get_s3_client(
+
+
+assert my_module_s3_client.meta.service_model.service_name = 's3
+assert my_module s3_client.mota.region_nane "us-east-1"
+with mock.patch.dict(os.environ, ("ENV_VARIABLE_KEY": "apollo_env", "apollo_eny":"Good">):
+mocked_funcB.return_valve = session
+ny_module_s3_client_paran = s3_util.get_s3_client(aws_access_key_id="aws_access_key_id", aws_secret_access_key="aws_secret access key"
+aws-session token-"aws_session_token", region_name="us-east-1")
+assert my_module_s3_client_param.mete.endpoint_url == 'httos://s3.amazonaws.com
+CHERNO
+omock.patch(apollo_common.util.s3_util.get_s3.session.
+def test_get_s3_resource (mocked_func):
+session = boto3.Session(aws_access_key_id="aws_access_key_id", aws_secret_access_key="aws_secret_access_key"
+aws_session.token="aws_session_token", region_name="Us-east-1")
+mocked_func.return_value = session
+my_module_s3_resource = s3_util.get_s3_resource()
+assert my_module_s3_resource.meta.service_name == 's3"
+assert str(type(my_module_s3_resource)) == "<classwboto3.resources.factork.s3.ServiceResource">"
+
+
+aet s3 resource n
