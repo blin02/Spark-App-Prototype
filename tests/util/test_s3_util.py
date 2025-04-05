@@ -1,3 +1,58 @@
+import boto3
+from apollo_common.util import s3_util
+from botocore.config import Config
+from botocore.stub import Stubber
+import datetime
+import botocore.session
+from unittest import mock
+import S
+
+
+1
+
+
+8
+
+
+2
+S
+
+
+response
+S
+
+
+`IsTruncated': False,
+`Name: `apollo-bucket
+'Maxkeys': 1000, 'Prefix':
+'Contents': [
+"Key': 'test.txt"
+"ETag: '"apollo-tag""
+`StorageClass': 'STANDARD'
+"Lastodified': datetime.datetime(2022, 5, 20, 22, 9).
+"Owner': f"ID": "apollo', DisplayName': "Ciallow',
+"Size': 14814
+H.
+`EncodingType*: "url'
+ResponseMetadata':
+"'RequestId': 'apollo125',
+'HTTPStatusCode': 200,
+'HostId': 'apollo143"
+
+
+Marker':
+
+
+E
+
+
+CHERNO
+omock.patch(apollo.common.util.s3.util.get.s3.session")
+def test_get_s3_session(mocked_func):
+mock_session = boto3.Session(aws_access_key-id="aws_access_key_id"
+
+
+
 def test_get_s3_session(mocked_func):
 
 
