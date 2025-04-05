@@ -1,109 +1,74 @@
 import os
 import shutil
 import unittest
-from pyspark.sql import Sparksession
+from pyspark.sql import SparkSession
 from util import spark_util
 
 
-class TestSparkütil(unittest. TestCaso):
+class TestSparkUtil(unittest. TestCase):
 
-
-    Prabhjot
     def setUp(self):
+        self.spark = SparkSession.builder.appName("spark_util").getOrCreate()
 
-
-        self.spark = Sparksession.bvilder.appNome("spark_util").gotOrCroato()
-
-
-        self-urite_output_dest_path_parquet = 'tests/resources/spark_util/etl_parquet_output"
-        self.urite_output_dest_path_csv = 'tests/resources/spark_ut1l/etl_csv_output"
-
+        self.write_output_dest_path_parquet = 'tests/resources/spark_util/etl_parquet_output'
+        self.write_output_dest_path_csv = 'tests/resources/spark_ut1l/etl_csv_output'
 
         self.spark_util = spark_util
 
 
-        2 Prabhjot
-
-
     def test_read_dataframe_csv(self):
-
-
         file_type = 'csv'
-        df_path = 'tests/resources/enigma_business/outputs/etl.csv
+        df_path = 'tests/resources/enigma_business/outputs/etl.csv'
 
+        read_options = {"header": 'True', "multiLine": 'True'}
+        expected_df = self.spark.read.options(**read_options).format(file_type).load(df_path)
 
-        read_options = f"header": 'True', "multiLine": 'True')
-        expected_df = self.spark.read.options(##road_options).format(fllo_type).loed(df_path)
+        actual_df = self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=file_type)
 
-
-        actual_df = self.spark_util.read_dataframe(spark=self.spark, source_path df_poth, file_type=file_type)
-
-
-        self.assertEquals(expected_df.exceptAll(actval_df).count(), 0)
-
-
-        2 Prabhjot
-
+        self.assertEquals(expected_df.exceptAll(actual_df).count(), 0)
 
     def test_read_dataframe_parquet(self):
-
-
         file_type = 'parquet'
-        df_path = 'tests/resources/enigma_business/inputs/raw.parquet"
-        Util test_read_dataframe_csv()
+        df_path = 'tests/resources/enigma_business/inputs/raw.parquet'
 
-def test_read. dataframe. -parquet(selt):
-file_type "parquet"
-df_rath - 'tests/resources/enigma_business/inputs/raw.parquet'
+        expected_df = self.spark.read.format(file_type).load(df_path)
 
+        actual_df = self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=file_type)
 
-expected_df = self.spark.read.format(rito_type).1ond(df_path)
+        self.assertEquals(expected_df.exceptAll(actual_df).count(), 0)
 
 
-actual_df self.spark_util.road_dataframe(sparkeself.spark, source_path=df_path, file_type-file_type)
+    def test_read_dataframe_error(self):
+        file_type ='random_file_type'
+        df_path = 'tests/resources/enigma_business/outputs/etl.csv'
+
+        with self.assertRaises(Exception) as context:
+            self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=file_type)
+
+        self.assertTrue("File format not supported at this time!" in str(context.exception))
 
 
-self.assertEquals(expected_df.oxcoptAll(actval_dr).count(), 0)
+    def test_write_dataframe_parquet(self):
+        file_type = 'parquet'
+        df_path = 'tests/resources/enigma_business/outputs/etl.parquet'
+
+        df_to_write = self.spark.read.format(file_type).load(df_path)
+        self.spark_util.write_dataframe(df=df_to_write, dest_path=self.write_output_dest_path_parquet, write_format=file_type, partitions=1)
+        output_df = self.spark.read.parquet(self.write_output_dest_path_parquet)
+
+        self.assertEquals(df_to_write.exceptAll(output_df).count(), 0)
+        shutil.rmtree(self.write_output_dest_path_parquet)
 
 
-Prabhjot
-def test_read_dataframe_error(self):
+    def test_write_dataframe_csv(self):
+        file_type = 'csv'
+        df_path = 'tests/resources/enigma_business/outputs/etl.parquet'
 
+        df_to_write = self.spark.read.format('parquet').load(df_path)
+        self.spark_util.write_dataframe(df=df_to_write, dest_path=self.write_output_dest_path_csv, write_format=file_type, partitions=1, write_options={"header": "True"})
 
-file_type " 'random_file_type
-df_path = 'tests/resources/enigma_business/outputs/etl.csv"
+        output_df = self.spark.read.csv(self.write_output_dest_path_csv, header=True, schema=df_to_write.schema)
 
+        self.assertEquals(df_to_write.exceptAll(output_df).count(), 0)
 
-with self.assertRaises(Exception) as context:
-self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=filo_type)
-
-
-self.assertTrve("File format not supported at this timel" in str(context.oxception))
-
-
-Prabhjot
-def_test_ucite_dataframe_parquet(self.):
-file_type = 'parquet
-df_path = 'tests/resources/enigma_business/outputs/etl.parquet
-df_to_write = self.spark.read.format(filo_typo).load(df_path)
-self.spark_util.write_dataframo(df=df_to_write, dest_path=self.rito_output_dest_path_parquet, write_format-file_type, partitions-1)
-output_df = self.spark.read.parquet(self.write_output_dest_path_parquet)
-
-
-self.assertEquals(df_to_write.excoptAll(output_df).count(), )
-shutil.rmtree(self.write_output_dest_path_parquet)
-
-
-ltil
-
-
-test_read_dataframe_csv()
-
-
-> tests > util>
-
-
-test_spark_util.py
-
-
-18:24 LF
+        shutil.rmtree(self.write_output_dest_path_csv)
