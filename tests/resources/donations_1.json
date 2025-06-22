@@ -1,0 +1,20 @@
+[
+  {
+    "donor_id": "donor_1",
+    "campaign_id": "campain_1",
+    "amount": "10",
+    "timestamp": "1750586005"
+  },
+  {
+    "donor_id": "donor_2",
+    "campaign_id": "campain_1",
+    "amount": "10",
+    "timestamp": "1750586005"
+  },
+  {
+    "donor_id": "donor_3",
+    "campaign_id": "campain_1",
+    "amount": "10",
+    "timestamp": "1750586005"
+  }
+]
