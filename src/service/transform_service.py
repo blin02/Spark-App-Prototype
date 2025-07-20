@@ -2,7 +2,7 @@ import re
 from abc import ABCMeta, abstractmethod
 import datetime
 
-from numpy.f2py.auxfuncs import throw_error
+#from numpy.f2py.auxfuncs import throw_error
 
 from service.base_service import BaseSparkService, BaseService
 

@@ -1,15 +1,11 @@
 import importlib
 import os
-import sys
-from os.path import dirname, abspath
 from dependency_injector import providers, containers
-from dependency_injector.wiring import wire
 from service.base_service import BaseService
-from service.transform_enigma_service import TransformEnigmaBizRaw
-from service.transform_grayhair_service import TransformGrayhairRaw
+from service.ingest_donation_2_service import IngestDonation2Service
+from service.ingest_donation_service import IngestDonationService
 from config import default
 from constant.common_constants import DEFAULT_ENV, ENV_VARIABLE_KEY
-
 
 def get_env_config_module():
     config_module = None
@@ -82,32 +78,11 @@ class Container(containers.DeclarativeContainer):
     # load default setting (for local env)
     config.from_dict(default.config)
 
+    ingest_donation_service = providers.Singleton(IngestDonationService)
 
-    # secret_service = providers.Singleton(SecretLockboxServiceImpl,
-    #                                      env=config common.env_actual,
-    #                                      lockbox_id=config.lockbox.lockbox_id,
-    #                                      vault_role=config.lockbox, vault_role)
+    ingest_donation2_service = providers.Singleton(IngestDonation2Service)
 
-    # spark_session_service = providers.Singleton(SparkSessionService,
-    #                                             secret_service=secret_service,
-    #                                             key_app_client_id=config.lackbox.key_apollo_app_client_id,
-    #                                             key_app_client_secret=config.lockbox.key_apollo_app_client_secret,
-    #                                             api_ur =config.dev_exchange.api_url,
-    #                                             api_env=config.common.env_actual)
+    # ingest_donation_service = providers.Singleton(IngestDonationService, secret_service=secret_service)
 
 
-    enigma_biz_transformation_service = providers.Singleton(TransformEnigmaBizRaw)
-    grayhair_transformation_service = providers.Singleton(TransformGrayhairRaw)
-
-
-    # decrypt_service = providers.Singleton(DecryptServiceGpgImpl, secret_service=secret_service)
-    # encrypt_ service = providers.Singleton(EncryptServiceGpgImpl, secret. service-secret_service)
-    # validation_service_enigma = providers.Singleton(ValidateEnigma)
-    # remediation_service = providers.Singleton(ApolloRemediation)
-    # remediation_service_java_udf = providers.Singleton(ApolloRemediationJavaUdf)
-    # remediation_service_regex = providers.Singleton(ApoLloRemediationRegex)
-
-
-    # schema_validation_service = providers.Singleton(SchemaValidation)
-
-    dispatcher: ServiceDispatcher = providers.Singleton(ServiceDispatcher, __self__)
+    dispatcher = providers.Singleton(ServiceDispatcher, __self__)
