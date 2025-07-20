@@ -1,8 +1,6 @@
 from abc import abstractmethod
 
-from pyspark.sql import DataFrame
-
-
+from constant.spark_constants import DataFormat
 from service.base_service import BaseSparkService
 
 class IngestBaseService(BaseSparkService):
@@ -15,7 +13,7 @@ class IngestBaseService(BaseSparkService):
     #     raise NotImplementedError
 
     @abstractmethod
-    def ingest_data(self, input_path: str, output_path: str):
+    def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
         raise NotImplementedError
 
 

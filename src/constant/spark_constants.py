@@ -1,33 +1,35 @@
-ONELAKE_S3_CLIENT_LIB_HADOOP = "??"
+#ONELAKE_S3_CLIENT_LIB_HADOOP = "??"
+from enum import Enum
 
-class DataFormat:
+
+class DataFormat(Enum):
     JSON = "json"
     CSV = "csv"
-    PARQUET = "parquest"
+    PARQUET = "parquet"
     ORC = "orc"
     TEXT = "text"
     JDBC = "jdbc"
     LIBSVM = "libsvm"
 
 READ_FORMATS = [
-    DataFormat.JSON,
-    DataFormat.CSV,
-    DataFormat.PARQUET,
-    DataFormat.ORC,
-    DataFormat.TEXT,
-    DataFormat.JDBC,
-    DataFormat.LIBSVM
+    DataFormat.JSON.value,
+    DataFormat.CSV.value,
+    DataFormat.PARQUET.value,
+    DataFormat.ORC.value,
+    DataFormat.TEXT.value,
+    DataFormat.JDBC.value,
+    DataFormat.LIBSVM.value
 ]
 
-class WriteMode:
+class WriteMode(Enum):
     ERROR_IF_EXISTS = "errorifexists"
     OVER_WRITE = "overwrite"
     APPEND = "append"
     IGNORE = "ignore"
 
 WRITE_MODES = [
-    WriteMode.ERROR_IF_EXISTS,
-    WriteMode.OVER_WRITE,
-    WriteMode.APPEND,
-    WriteMode.IGNORE
+    WriteMode.ERROR_IF_EXISTS.value,
+    WriteMode.OVER_WRITE.value,
+    WriteMode.APPEND.value,
+    WriteMode.IGNORE.value
 ]

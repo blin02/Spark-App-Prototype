@@ -7,7 +7,7 @@ name = "pypi"
 allow_prereleases = true
 
 [packages]
-pyspark="3.5.6"
+pyspark = "3.5.6"
 boto3="1.39.9"
 pandas="2.3.0"
 s3fs="2024.12.0"
