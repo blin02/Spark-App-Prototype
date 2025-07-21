@@ -3,36 +3,36 @@
     "donor_id": "donor_1",
     "event_id": "event_1",
     "amount": "10",
-    "timestamp": "2023-01-01 10:00:00"
+    "timestamp": "2023-01-01T10:00:00Z"
   },
   {
     "donor_id": "donor_2",
     "event_id": "event_1",
     "amount": "10",
-    "timestamp": "2023-01-01 11:00:00"
+    "timestamp": "2023-01-01T11:00:00Z"
   },
   {
     "donor_id": "donor_3",
     "event_id": "event_1",
     "amount": "10",
-    "timestamp": "2023-01-02 09:00:00"
+    "timestamp": "2023-01-02T09:00:00Z"
   },
   {
     "donor_id": "donor_1",
     "event_id": "event_2",
     "amount": "10",
-    "timestamp": "2023-02-01 10:00:00"
+    "timestamp": "2023-02-01T10:00:00Z"
   },
   {
     "donor_id": "donor_2",
     "event_id": "event_2",
     "amount": "10",
-    "timestamp": "2023-02-01 11:00:00"
+    "timestamp": "2023-02-01T11:00:00Z"
   },
   {
     "donor_id": "donor_3",
     "event_id": "event_3",
     "amount": "10",
-    "timestamp": "2023-02-01 10:00:00"
+    "timestamp": "2023-02-01T10:00:00Z"
   }
 ]

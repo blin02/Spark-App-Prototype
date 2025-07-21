@@ -1,78 +1,48 @@
 
 import argparse
 
+from constant.pipeline import DONATION_RAW_FILE_NAME, DONATION_PER_DAY_FILE_NAME, DONATION_CLEAN_FILE_NAME
 from container.main_container import Container
 #from service import transform_zoominfo_service
-from service.transform_service import TransformService
+from service.transform_donation_service import TransformDonataionService
 from constant import spark_constants
-from constant.service_mapper import TRANSFORM_SERVICE_MAPPER
 from constant.common_constants import ARGS_KEY_VALUE_PAIR_HELP
 from util import spark_util
 from util import argparser_util
-from constant.spark_constants import WriteMode
+from constant.spark_constants import WriteMode, DataFormat, READ_FORMATS
 
 
-def main(spark, s3_source_path, s3_output_path, onelake_output_path, data_source, file_type, write_format, read_options, write_mode=WriteMode.ERROR_IF_EXISTS, env=None, **kwargs):
+#def main(spark, s3_source_path, s3_output_path, onelake_output_path, data_source, file_type, write_format, read_options, write_mode=WriteMode.ERROR_IF_EXISTS, env=None, **kwargs):
+def transform(source_data_path: str, input_file_type: str, output_dir_path: str, env: str):
 
     print("******* Process starts ******")
 
+    file_type_enum = DataFormat(DataFormat[input_file_type.upper()])
+
     container = Container(env)
 
-    if spark is None:
-        is_onelake = True if onelake_output_path else False
-        spark = container.spark_session_service().get_spark_session("??", is_onelake)
+    transform_service: TransformDonataionService = container.transform_service()
 
+    output_path = f"{output_dir_path}/{DONATION_CLEAN_FILE_NAME}"
+    df_transformed = transform_service.transform(source_data_path, file_type_enum, output_path)
 
-
-    transform_service: TransformService = container.dispatcher.get_service(TRANSFORM_SERVICE_MAPPER[data_source])()
-
-
-    df = spark_util.read_dataframe(spark, s3_source_path, file_type, read_options)
-
-
-    df_transformed = transform_service.transform_dataframe(df, **kwargs)
-
-
-    if s3_output_path:
-        spark_util.write_dataframe(df_transformed, s3_output_path, write_format, write_mode)
-
-
-    if onelake_output_path:
-        spark_util.write_dataframe(df_transformed, onelake_output_path, write_format, write_mode)
-
+    output_path_donation_per_day = f"{output_dir_path}/{DONATION_PER_DAY_FILE_NAME}"
+    transform_service.get_donation_per_day(df_transformed, output_path_donation_per_day)
 
     print("******** Process Ends ******")
 
 
 if __name__ == "__main__":
 
-    argparser = argparse.ArgumentParser(description="")
+    arg_parser = argparse.ArgumentParser(description="")
 
-    argparser.add_argument('--s3_source_path', required=True, metavar='<s3_source_path>')
-    argparser.add_argument('--s3_output_path', metavar='<s3_output_path>')
-    argparser.add_argument('--onelake_output_path', metavar='<onelake_output_path>')
-    argparser.add_argument ('--data_source', required=True, metavar='<data_source>')
-    argparser.add_argument('--file_type', required=True, metavar= '<file_type>', choices=spark_constants.READ_FORMATS)
-    argparser.add_argument('--write_format', required=True, metavar='<write_format>', choices=spark_constants.READ_FORMATS)
-    argparser.add_argument('--env', metavar='<env>')
-    argparser.add_argument('--read_options', metavar= '<read options>', nargs="+", help=ARGS_KEY_VALUE_PAIR_HELP)
-    argparser.add_argument('--write_mode', metavar='<write_mode>', default=WriteMode.ERROR_IF_EXISTS, choices=spark_constants.WRITE_MODES)
-    argparser.add_argument('--extra', metavar='<key_value_pair>', nargs="+", help=ARGS_KEY_VALUE_PAIR_HELP)
+    # Setup expected argument parameters
+    arg_parser = argparse.ArgumentParser(description="")
+    arg_parser.add_argument('--source_data_path', required=True, metavar='<source_data_path>')
+    arg_parser.add_argument('--output_dir_path', required=True, metavar='<output_dir_path>')
+    arg_parser.add_argument('--input_file_type', required=True, metavar= '<file_type>', choices=READ_FORMATS)
+    arg_parser.add_argument('--env', default='local', metavar='<env>')
 
-    args, unknown = argparser.parse_known_args()
+    args, unknown = arg_parser.parse_known_args()
 
-    s3_source_path = args.s3_source_path
-    s3_output_path = args.s3_output_path
-    onelake_output_path = args.onelake_output_path
-    data_source = args.data_source
-    file_type = args.file_type
-    write_format = args.write_format
-    env = args.env
-
-    read_options = argparser_util.parse_key_value_pairs(args.read_options, "=")
-
-    write_mode = args.write_mode
-
-    extra_args = argparser_util.parse_key_value_pairs(args.extra, "=")
-
-    main(None, s3_source_path, s3_output_path, onelake_output_path, data_source, file_type, write_format, read_options, write_mode, env, **extra_args)
+    transform(args.source_data_path, args.input_file_type, args.output_dir_path, args.env)

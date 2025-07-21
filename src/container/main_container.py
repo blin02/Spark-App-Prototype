@@ -6,6 +6,8 @@ from service.ingest_donation_2_service import IngestDonation2Service
 from service.ingest_donation_service import IngestDonationService
 from config import default
 from constant.common_constants import DEFAULT_ENV, ENV_VARIABLE_KEY
+from service.transform_donation_service import TransformDonataionService
+
 
 def get_env_config_module():
     config_module = None
@@ -81,6 +83,8 @@ class Container(containers.DeclarativeContainer):
     ingest_donation_service = providers.Singleton(IngestDonationService)
 
     ingest_donation2_service = providers.Singleton(IngestDonation2Service)
+
+    transform_service = providers.Singleton(TransformDonataionService)
 
     # ingest_donation_service = providers.Singleton(IngestDonationService, secret_service=secret_service)
 

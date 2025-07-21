@@ -1,17 +1,18 @@
-from pyspark.sql.functions import col, lit
-from pyspark.sql.functions import to_timestamp
-import datetime
+from pyspark.sql.functions import to_date, col
+from pyspark.sql import DataFrame
 
+from constant.spark_constants import DataFormat
+from service.base_service import BaseSparkService
+from util import spark_util
 
-from service.transform_service import TransformService
-
-class TransformEnigmaBizRaw(TransformService):
+class TransformDonataionService(BaseSparkService):
 
     def __init__(self):
         super().__init__()
 
+#    def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
 
-    def transform_dataframe(self, df, delivery_date):
+    def transform(self, input_path: str, input_file_type: DataFormat, output_path: str) -> DataFrame:
         """
         This function performs transformation for Enigma business data.
         @param df: Dataframe object of the data source
@@ -19,20 +20,27 @@ class TransformEnigmaBizRaw(TransformService):
         @return: Dataframe object of the transformed data
         """
 
-        delivery_date_dt = self._parse_date_str(delivery_date)
-        delivery_date = delivery_date_dt.strftime('%Y-%m-%d')
+        read_options = None
 
-        df.createOrReplaceTempView("donation_raw")
-        df_donation = self.spark.sql('''
-        SELECT
-            donor_id,
-            campaign_id,
-            CAST(amount AS FLOAT) AS amount
-            timestamp
-        FROM donation_raw        
-        ''')
+        # Assume we know that for this project, json data is enclosed by []
+        if input_file_type == DataFormat.JSON:
+            read_options = {"multiLine": "true"}
 
-        #df_donation = df_donation.withColumn("delivery_date", to_timestamp(lit(delivery_date + " 12:00:00"), 'yyyy-MM-dd HH:mm:ss'))
+        # Load data from input path into DataFrame
+        df = spark_util.read_dataframe(self.spark, input_path, input_file_type, read_options)
 
-        return df_donation
+        df_transformed = df.withColumn("donation_date", to_date(col("timestamp")))
 
+        spark_util.write_dataframe(df_transformed, output_path, DataFormat.PARQUET)
+
+        return df_transformed
+
+    def get_donation_per_day(self, df: DataFrame, output_path: str) -> DataFrame :
+
+        # 3. Group by the date column and sum the 'amount'
+        # Method A.1: Group by the new 'transaction_day' column
+        df_result = df.groupBy("donation_date").sum()
+
+        spark_util.write_dataframe(df_result, output_path, DataFormat.PARQUET)
+
+        return df_result
