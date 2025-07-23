@@ -14,8 +14,13 @@ class BaseSparkService(BaseService):
 
         #self.spark = SparkSession.builder.getOrCreate()
 
-        self.spark = SparkSession.builder \
-            .appName("PySpark Simple App") \
+        self.spark = self.get_spark_session("PySpark Demo App")
+
+    def get_spark_session(self, app_name: str) -> SparkSession:
+
+        spark_session =  SparkSession.builder \
+            .appName(app_name) \
             .master("local[*]") \
             .getOrCreate()
 
+        return spark_session
