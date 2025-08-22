@@ -1,18 +1,18 @@
+from config.schema import donation_expectation_suite
 from constant.spark_constants import DataFormat
 from service.ingest_base_service import IngestBaseService
+from service.validate_service import ValidateService
 #import util.spark_util
-from util import spark_util
-
+from util import spark_util, gx_util
+import great_expectations as gx
+from great_expectations.core.expectation_suite import ExpectationSuite
+#from great_expectations.checkpoint import SimpleCheckpoint
 
 class IngestDonationService(IngestBaseService):
 
     def __init__(self):
         super().__init__()
 
-    # def validate(self, df: DataFrame):
-    #     spark = SparkSession.builder.appName("PySparkDataFrameExample").getOrCreate()
-    #
-    #     spark
 
     def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
         """
@@ -38,17 +38,14 @@ class IngestDonationService(IngestBaseService):
         SELECT
             donor_id,
             campaign_id,
-            CAST(amount AS FLOAT) AS amount,
+            CAST(amount AS DOUBLE) AS amount,
             timestamp
         FROM donation_raw        
         ''')
 
+        vs = ValidateService()
 
-        # Validate Data
-
-
-
-
+        vs.validate(df_donation)
 
         # Save data to output path
-        spark_util.write_dataframe(df_donation, output_path, DataFormat.PARQUET)
+        #spark_util.write_dataframe(df_donation, output_path, DataFormat.PARQUET)

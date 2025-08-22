@@ -1,0 +1,58 @@
+# great_expectations/great_expectations.yml
+config_version: 3.0
+plugins_directory: plugins
+
+# --- Stores (where GE keeps things) ---
+stores:
+  expectations_store:
+    class_name: ExpectationsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: expectations/
+
+  checkpoint_store:
+    class_name: CheckpointStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: checkpoints/
+
+# Tell GE which store names to use
+  validation_results_store:
+    class_name: ValidationResultsStore
+
+  validation_definition_store:
+    class_name: ValidationDefinitionStore
+
+expectations_store_name: expectations_store
+validation_results_store_name: validation_results_store
+checkpoint_store_name: checkpoint_store
+
+# --- Data Docs (HTML reports) ---
+data_docs_sites:
+  local_site:
+    class_name: SiteBuilder
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/data_docs/local_site/
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+
+fluent_datasources:
+  spark_runtime:
+    type: spark
+    assets:
+      donation1:
+        type: dataframe
+        batch_definitions:
+          whole_df:
+            type: batch_definition_whole_dataframe
+      donation2:
+        type: dataframe
+        batch_definitions:
+          whole_df:
+            type: batch_definition_whole_dataframe
+      orders:
+        type: dataframe
+        batch_definitions:
+          whole_df:
+            type: batch_definition_whole_dataframe
