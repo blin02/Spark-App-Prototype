@@ -1,14 +1,11 @@
 import service
-import service.ingest_donation_service
-import service.ingest_donation_2_service
-
-DATASOURCE_GRAYHAIR = "grayhair"
-DATASOURCE_ENIGMA = "enigma_biz"
+import service.ingest_donation1_service
+import service.ingest_donation2_service
 
 DATASOURCE_DONATION_1 = "donation_1"
 DATASOURCE_DONATION_2 = "donation_2"
 
 DONATION_SERVICE_MAPPER = {
-    DATASOURCE_DONATION_1: service.ingest_donation_service.IngestDonationService,
-    DATASOURCE_DONATION_2: service.ingest_donation_2_service.IngestDonation2Service
+    DATASOURCE_DONATION_1: service.ingest_donation1_service.IngestDonation1Service,
+    DATASOURCE_DONATION_2: service.ingest_donation2_service.IngestDonation2Service
 }

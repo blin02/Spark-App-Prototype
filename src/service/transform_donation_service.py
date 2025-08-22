@@ -1,14 +1,15 @@
 from pyspark.sql.functions import to_date, col
 from pyspark.sql import DataFrame
-
 from constant.spark_constants import DataFormat
-from service.base_service import BaseSparkService
+from service.transform_base_service import TransformBaseService
+from service.validate_base_service import ValidateBaseService
 from util import spark_util
 
-class TransformDonataionService(BaseSparkService):
+class TransformDonataionService(TransformBaseService):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, validation_service: ValidateBaseService):
+        super().__init__(validation_service)
+        self.dataset_name = "donation_clean"
 
 #    def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
 
@@ -31,7 +32,10 @@ class TransformDonataionService(BaseSparkService):
 
         df_transformed = df.withColumn("donation_date", to_date(col("timestamp")))
 
-        spark_util.write_dataframe(df_transformed, output_path, DataFormat.PARQUET)
+        is_valid = self.validation_service.validate(df_transformed, self.dataset_name)
+
+        if is_valid:
+            spark_util.write_dataframe(df_transformed, output_path, DataFormat.PARQUET)
 
         return df_transformed
 

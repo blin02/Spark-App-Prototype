@@ -1,7 +1,7 @@
 from abc import ABCMeta, abstractmethod
 from pyspark.sql import DataFrame
 from constant.spark_constants import DataFormat
-from service.base_service import BaseSparkService, BaseService
+from service.base_service import BaseService
 
 
 class ValidateBaseService(BaseService):

@@ -1,17 +1,11 @@
-#from config.schema import donation_expectation_suite
-import os
-
 from great_expectations import ResultFormat
 from great_expectations.core import ExpectationValidationResult, ExpectationSuiteValidationResult
 from service.validate_base_service import ValidateBaseService
-from util import spark_util, gx_util
 import great_expectations as gx
-from great_expectations.core.expectation_suite import ExpectationSuite
 from pyspark.sql import DataFrame
 
 SPARK_DATASOURCE_NAME = "spark_runtime"
 BATCH_DEFINITION_NAME = "whole_df"
-
 
 class ValidateService(ValidateBaseService):
 
@@ -36,15 +30,18 @@ class ValidateService(ValidateBaseService):
 
         validation = batch.validate(expect = suite, result_format =  ResultFormat.BASIC)
 
-        self.show_validation_results(validation)
+        print("Validation Success:", validation.success)
+
+        if not validation.success:
+            self.show_validation_results(validation)
+            raise RuntimeError("Data validation check failed")
 
         return validation.success
 
     def show_validation_results(self, validation: ExpectationSuiteValidationResult):
-        print("success:", validation.success)
-
         # Loop through each expectation result
         for res in validation.results:
-            cfg = res.expectation_config  # the expectation definition
-            print(f"Expectation: {cfg.type} {cfg.kwargs}")
-            print("  -> Success:", res.success)
+            if not res.success:
+                cfg = res.expectation_config  # the expectation definition
+                print(f"Expectation: {cfg.type} {cfg.kwargs}")
+                print("  -> Success:", res.success)

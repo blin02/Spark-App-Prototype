@@ -1,18 +1,16 @@
 from constant.spark_constants import DataFormat
 from service.ingest_base_service import IngestBaseService
+from service.validate_base_service import ValidateBaseService
 #import util.spark_util
 from util import spark_util
 
 
 class IngestDonation2Service(IngestBaseService):
 
-    def __init__(self):
-        super().__init__()
+    def __init__(self, validation_service: ValidateBaseService):
+        super().__init__(validation_service)
+        self.dataset_name = "donation2_raw"
 
-    # def validate(self, df: DataFrame):
-    #     spark = SparkSession.builder.appName("PySparkDataFrameExample").getOrCreate()
-    #
-    #     spark
 
     def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
         """
@@ -43,12 +41,8 @@ class IngestDonation2Service(IngestBaseService):
         FROM donation_raw        
         ''')
 
-
         # Validate Data
-
-
-
-
+        self.validation_service.validate(df_donation, self.dataset_name)
 
         # Save data to output path
         spark_util.write_dataframe(df_donation, output_path, DataFormat.PARQUET)

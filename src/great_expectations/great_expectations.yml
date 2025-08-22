@@ -41,17 +41,17 @@ fluent_datasources:
   spark_runtime:
     type: spark
     assets:
-      donation1:
+      donation1_raw:
         type: dataframe
         batch_definitions:
           whole_df:
             type: batch_definition_whole_dataframe
-      donation2:
+      donation2_raw:
         type: dataframe
         batch_definitions:
           whole_df:
             type: batch_definition_whole_dataframe
-      orders:
+      donation_clean:
         type: dataframe
         batch_definitions:
           whole_df:

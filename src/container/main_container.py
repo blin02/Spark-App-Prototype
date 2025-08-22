@@ -2,11 +2,12 @@ import importlib
 import os
 from dependency_injector import providers, containers
 from service.base_service import BaseService
-from service.ingest_donation_2_service import IngestDonation2Service
-from service.ingest_donation_service import IngestDonationService
+from service.ingest_donation2_service import IngestDonation2Service
+from service.ingest_donation1_service import IngestDonation1Service
 from config import default
 from constant.common_constants import DEFAULT_ENV, ENV_VARIABLE_KEY
 from service.transform_donation_service import TransformDonataionService
+from service.validate_service import ValidateService
 
 
 def get_env_config_module():
@@ -80,11 +81,13 @@ class Container(containers.DeclarativeContainer):
     # load default setting (for local env)
     config.from_dict(default.config)
 
-    ingest_donation_service = providers.Singleton(IngestDonationService)
+    validation_service = providers.Singleton(ValidateService)
+
+    ingest_donation_service = providers.Singleton(IngestDonation1Service, validation_service = validation_service)
 
     ingest_donation2_service = providers.Singleton(IngestDonation2Service)
 
-    transform_service = providers.Singleton(TransformDonataionService)
+    transform_service = providers.Singleton(TransformDonataionService, validation_service = validation_service)
 
     # ingest_donation_service = providers.Singleton(IngestDonationService, secret_service=secret_service)
 
