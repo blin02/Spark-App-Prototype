@@ -10,5 +10,5 @@ class ValidateBaseService(BaseService):
         super().__init__()
 
     @abstractmethod
-    def validate(self, df: DataFrame):
+    def validate(self, df: DataFrame, dataset_name: str):
         raise NotImplementedError

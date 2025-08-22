@@ -12,6 +12,7 @@ class IngestDonationService(IngestBaseService):
 
     def __init__(self):
         super().__init__()
+        self.dataset_name = "donation1"
 
 
     def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
@@ -45,7 +46,7 @@ class IngestDonationService(IngestBaseService):
 
         vs = ValidateService()
 
-        vs.validate(df_donation)
+        vs.validate(df_donation, self.dataset_name)
 
         # Save data to output path
         #spark_util.write_dataframe(df_donation, output_path, DataFormat.PARQUET)

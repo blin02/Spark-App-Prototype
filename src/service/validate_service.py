@@ -1,15 +1,17 @@
 #from config.schema import donation_expectation_suite
-from great_expectations import ResultFormat
+import os
 
-from constant.spark_constants import DataFormat
-from service.ingest_base_service import IngestBaseService
+from great_expectations import ResultFormat
+from great_expectations.core import ExpectationValidationResult, ExpectationSuiteValidationResult
 from service.validate_base_service import ValidateBaseService
-#import util.spark_util
 from util import spark_util, gx_util
 import great_expectations as gx
 from great_expectations.core.expectation_suite import ExpectationSuite
-#from great_expectations.checkpoint import SimpleCheckpoint
 from pyspark.sql import DataFrame
+
+SPARK_DATASOURCE_NAME = "spark_runtime"
+BATCH_DEFINITION_NAME = "whole_df"
+
 
 class ValidateService(ValidateBaseService):
 
@@ -17,23 +19,28 @@ class ValidateService(ValidateBaseService):
         super().__init__()
 
 
-    def validate(self, df: DataFrame) -> bool:
-        # Load your manual config
-        context = gx.get_context(context_root_dir="../great_expectations")
+    def validate(self, df: DataFrame, dataset_name: str) -> bool:
+        # Load your manual config, it will look for the name "great_expectations"
+        context = gx.get_context()
 
-        ds = context.data_sources.get("spark_runtime")
+        ds = context.data_sources.get(SPARK_DATASOURCE_NAME)
 
-        asset = ds.get_asset(name="donation1")
+        asset = ds.get_asset(name = dataset_name)
 
-        bd = asset.get_batch_definition("whole_df")
+        bd = asset.get_batch_definition(BATCH_DEFINITION_NAME)
 
         # Direct validation
         batch = bd.get_batch(batch_parameters={"dataframe": df})
 
-        suite = context.suites.get("donation_expectation_suite")
+        suite = context.suites.get(f"{dataset_name}_suite")
 
         validation = batch.validate(expect = suite, result_format =  ResultFormat.BASIC)
 
+        self.show_validation_results(validation)
+
+        return validation.success
+
+    def show_validation_results(self, validation: ExpectationSuiteValidationResult):
         print("success:", validation.success)
 
         # Loop through each expectation result
@@ -41,5 +48,3 @@ class ValidateService(ValidateBaseService):
             cfg = res.expectation_config  # the expectation definition
             print(f"Expectation: {cfg.type} {cfg.kwargs}")
             print("  -> Success:", res.success)
-
-        return validation.success
