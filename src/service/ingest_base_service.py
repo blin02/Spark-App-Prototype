@@ -4,6 +4,11 @@ from service.base_spark_service import BaseSparkService
 from service.validate_base_service import ValidateBaseService
 
 class IngestBaseService(BaseSparkService):
+    """
+    Base class that all ingestion service classes should inherit from.
+
+    Provides common functionality for schema validation and logging.
+    """
 
     def __init__(self, validation_service: ValidateBaseService):
         super().__init__()

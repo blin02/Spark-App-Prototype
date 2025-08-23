@@ -7,7 +7,7 @@ from service.ingest_donation1_service import IngestDonation1Service
 from config import default
 from constant.common_constants import DEFAULT_ENV, ENV_VARIABLE_KEY
 from service.transform_donation_service import TransformDonataionService
-from service.validate_service import ValidateService
+from service.validate_service_gx import ValidateServiceGX
 
 
 def get_env_config_module():
@@ -81,7 +81,7 @@ class Container(containers.DeclarativeContainer):
     # load default setting (for local env)
     config.from_dict(default.config)
 
-    validation_service = providers.Singleton(ValidateService)
+    validation_service = providers.Singleton(ValidateServiceGX)
 
     ingest_donation_service = providers.Singleton(IngestDonation1Service, validation_service = validation_service)
 

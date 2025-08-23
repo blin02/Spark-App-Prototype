@@ -6,6 +6,9 @@ from service.validate_base_service import ValidateBaseService
 from util import spark_util
 
 class TransformDonataionService(TransformBaseService):
+    """
+    Class that transform the raw data into a cleaner state, plus any simple aggregations.
+    """
 
     def __init__(self, validation_service: ValidateBaseService):
         super().__init__(validation_service)

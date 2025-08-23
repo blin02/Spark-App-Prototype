@@ -6,6 +6,9 @@ from util import spark_util
 
 
 class IngestDonation2Service(IngestBaseService):
+    """
+    Class that ingest donation data from vendor 2.
+    """
 
     def __init__(self, validation_service: ValidateBaseService):
         super().__init__(validation_service)

@@ -7,7 +7,10 @@ from pyspark.sql import DataFrame
 SPARK_DATASOURCE_NAME = "spark_runtime"
 BATCH_DEFINITION_NAME = "whole_df"
 
-class ValidateService(ValidateBaseService):
+class ValidateServiceGX(ValidateBaseService):
+    """
+    Class that handles validation using Great Expectations.
+    """
 
     def __init__(self):
         super().__init__()
