@@ -1,7 +1,6 @@
 from constant.spark_constants import DataFormat
 from service.ingest_base_service import IngestBaseService
 from service.validate_base_service import ValidateBaseService
-from service.validate_service_gx import ValidateService
 from util import spark_util
 
 class IngestDonation1Service(IngestBaseService):

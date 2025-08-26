@@ -1,6 +1,6 @@
 from pyspark.sql import SparkSession
 import pytest
-from service.base_service import BaseService, BaseSparkService
+from service.base_spark_service import BaseSparkService
 
 
 @pytest.fixture (scope="module")

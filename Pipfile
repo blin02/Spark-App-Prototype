@@ -16,6 +16,7 @@ great_expectations = "1.5.8"
 
 [dev-packages]
 pytest = "*"
+pytest-mock = "*"
 #coverage = "*"
 #mock = "*"
 #pytest-cov = "*"
