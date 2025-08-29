@@ -1,4 +1,6 @@
 import pytest
+
+from constant.spark_constants import DataFormat
 # from pytest_mock import mocker
 
 from service.ingest_donation1_service import IngestDonation1Service
@@ -39,26 +41,33 @@ def test_ingest_valid_donation_data(ingestion_service, mocker):
     Test case for valid donation data
     """
 
+    schema = ["donor_id", "campaign_id", "amount", "timestamp"]
+    #data = [("Alice", 25), ("Bob", 35), ("Charlie", 40)]
+
     # Sample valid data
+    schema = ["donor_id", "campaign_id", "amount", "timestamp"]
     data = [
-        {"donor_id": "d1", "campaign_id": "campaign_1", "amount": 100.0, "timestamp": "2024-01-01T12:00:00"},
-        {"donor_id": "d2", "campaign_id": "campaign_1", "amount": 300.0, "timestamp": "2024-01-02T10:30:00"},
+        ("d1", "campaign_1", 100.0, "2024-01-01T12:00:00"),
+        ("d2", "campaign_1", 300.0, "2024-01-02T10:30:00")
     ]
-    # df = pd.DataFrame(data)
-    # df["timestamp"] = pd.to_datetime(df["timestamp"])
+    df = ingestion_service.spark.createDataFrame(data, schema)
 
     mock_get_data = mocker.patch("service.ingest_donation1_service.spark_util.read_dataframe")
     mock_get_data.return_value = df
 
-    #def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
-    #def read_dataframe(spark: SparkSession, source_path: str, file_type: DataFormat, read_options: dict = None):
+    input_path, input_file_type, output_path = "", DataFormat.JSON, ""
 
-    ingestion_service.ingest_data()
+    ingestion_service.ingest_data(input_path, input_file_type, output_path)
 
-    validated_df, errors_df = ingestion_service.validate(df)
+    mock_get_data.assert_called_once_with(ingestion_service.spark, input_path, input_file_type)
 
-    assert errors_df is None
-    assert validated_df.shape == (2, 4)
+
+    # assert result_df.count() == 2
+    # assert "is_senior" in result_df.columns
+    #
+    # results = result_df.collect()
+    # assert results[0]["name"] == "Bob"
+    # assert results[1]["name"] == "Charlie"
 
 # def test_valid_donation_data_with_different_schema(ingestion_service_by_schema):
 #     """
