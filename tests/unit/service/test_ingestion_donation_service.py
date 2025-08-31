@@ -1,40 +1,25 @@
 import pytest
-
+from pathlib import Path
 from constant.spark_constants import DataFormat
-# from pytest_mock import mocker
-
 from service.ingest_donation1_service import IngestDonation1Service
+from service.validate_service_gx import ValidateServiceGX
+from util import spark_util
 
 @pytest.fixture
-def ingestion_service():
+def validation_service():
+    yield ValidateServiceGX()
+
+@pytest.fixture
+def ingestion_service(validation_service):
 
     # The 'yield' keyword is used to pass the object to the test.
     # Code before 'yield' is the setup part.
     print("\n[SETUP] Creating a new IngestDonationService instance")
 
-    yield IngestDonation1Service()
+    yield IngestDonation1Service(validation_service)
 
     # Code after 'yield' is the teardown part. It runs after the test is done.
     print("\n[TEARDOWN] Test finished, cleaning up.")
-
-# @pytest.fixture
-# def ingestion_service_by_schema():
-#
-#     # The 'yield' keyword is used to pass the object to the test.
-#     # Code before 'yield' is the setup part.
-#     print("\n[SETUP] Creating a new DonationIngestionService instance with specified schema")
-#
-#     schema = DataFrameSchema({
-#         "donor_id": Column(str, required=True, nullable=False),
-#         "amount": Column(float, Check.in_range(0, 10000), coerce=True, required=True, nullable=False),
-#         "timestamp": Column(pa.DateTime, required=True, nullable=False)
-#     })
-#
-#     yield DonationIngestionService(schema)
-#
-#     # Code after 'yield' is the teardown part. It runs after the test is done.
-#     print("\n[TEARDOWN] Test finished, cleaning up.")
-#
 
 def test_ingest_valid_donation_data(ingestion_service, mocker):
     """
@@ -55,82 +40,35 @@ def test_ingest_valid_donation_data(ingestion_service, mocker):
     mock_get_data = mocker.patch("service.ingest_donation1_service.spark_util.read_dataframe")
     mock_get_data.return_value = df
 
-    input_path, input_file_type, output_path = "", DataFormat.JSON, ""
+    input_path, input_file_type,  = "", DataFormat.JSON
+
+    tests_dir_path = Path(__file__).parent.parent.absolute()
+    temp_dir = tests_dir_path / "temp"
+
+    if not temp_dir.is_dir():
+        temp_dir.mkdir()
+    file_name = "donations1_raw.parquet"
+
+    output_path =  f"{temp_dir}/{file_name}"
+
+
+    # 2. Spy on the save method to capture its arguments, We are targeting the save method on the DataFrameWriter class.
+    spy_on_write = mocker.spy(spark_util.write_dataframe)
 
     ingestion_service.ingest_data(input_path, input_file_type, output_path)
 
+
+    # 4. Assert:
+    #    First, get the arguments the spy was called with.
+    #    call_args[0] is a tuple of positional args. The first one is the DataFrame itself.
+    #    call_args[1] is a dict of keyword args.
+    call_args = spy_on_write.call_args
+    df_output = call_args[0][0]  # This is the DataFrame the function tried to save
+
+
     mock_get_data.assert_called_once_with(ingestion_service.spark, input_path, input_file_type)
+    assert df_output.count() == 2
+    # results = df_output.collect()
+    # assert results[0]["donor_id"] == "d1"
+    # assert results[1]["donor_id"] == "d2"
 
-
-    # assert result_df.count() == 2
-    # assert "is_senior" in result_df.columns
-    #
-    # results = result_df.collect()
-    # assert results[0]["name"] == "Bob"
-    # assert results[1]["name"] == "Charlie"
-
-# def test_valid_donation_data_with_different_schema(ingestion_service_by_schema):
-#     """
-#     Test case for valid donation data
-#     """
-#
-#     # Sample valid data
-#     data = [
-#         {"donor_id": "d1", "amount": 100.0, "timestamp": "2024-01-01T12:00:00"},
-#         {"donor_id": "d2", "amount": 300.0, "timestamp": "2024-01-02T10:30:00"},
-#     ]
-#     df = pd.DataFrame(data)
-#     df["timestamp"] = pd.to_datetime(df["timestamp"])
-#
-#     validated_df, errors_df = ingestion_service_by_schema.validate(df)
-#
-#     assert errors_df is None
-#     assert validated_df.shape == (2, 3)
-#
-# def test_invalid_missing_column(ingestion_service):
-#     """
-#     Test case for missing 'campaign_id' field
-#     """
-#
-#     data = [
-#         {"donor_id": "d1", "amount": 150.0, "timestamp": "2024-01-01T10:00:00"}
-#     ]
-#     df = pd.DataFrame(data)
-#     df["timestamp"] = pd.to_datetime(df["timestamp"])
-#
-#     _, errors = ingestion_service.validate(df)
-#
-#     assert errors is not None
-#     assert "campaign_id" in errors["failure_case"].values
-#
-# def test_invalid_negative_amount(ingestion_service):
-#     """
-#     Test case for negative donation amount
-#     """
-#
-#     data = [
-#         {"donor_id": "d1", "campaign_id": "c1", "amount": -50.0, "timestamp": "2024-01-01T10:00:00"}
-#     ]
-#     df = pd.DataFrame(data)
-#     df["timestamp"] = pd.to_datetime(df["timestamp"])
-#
-#     _, errors = ingestion_service.validate(df)
-#
-#     assert errors is not None
-#     assert any(errors["check"].str.contains("in_range"))
-#
-# def test_invalid_null_donor_id(ingestion_service):
-#     """
-#     Test case for Null donor_id
-#     """
-#     # Null donor_id
-#     data = [
-#         {"donor_id": None, "campaign_id": "c1", "amount": 100.0, "timestamp": "2024-01-01T10:00:00"}
-#     ]
-#     df = pd.DataFrame(data)
-#     df["timestamp"] = pd.to_datetime(df["timestamp"])
-#
-#     _, errors = ingestion_service.validate(df)
-#
-#     assert errors is not None
-#     assert "donor_id" in errors["column"].values

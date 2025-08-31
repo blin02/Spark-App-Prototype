@@ -19,7 +19,7 @@ pytest = "*"
 pytest-mock = "*"
 #coverage = "*"
 #mock = "*"
-#pytest-cov = "*"
+pytest-cov = "*"
 
 [requires]
 python_version = "3.11"
