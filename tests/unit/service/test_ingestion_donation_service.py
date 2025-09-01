@@ -6,17 +6,13 @@ from service.validate_service_gx import ValidateServiceGX
 from util import spark_util
 
 @pytest.fixture
-def validation_service():
-    yield ValidateServiceGX()
-
-@pytest.fixture
-def ingestion_service(validation_service):
+def ingestion_service():
 
     # The 'yield' keyword is used to pass the object to the test.
     # Code before 'yield' is the setup part.
     print("\n[SETUP] Creating a new IngestDonationService instance")
 
-    yield IngestDonation1Service(validation_service)
+    yield IngestDonation1Service(ValidateServiceGX())
 
     # Code after 'yield' is the teardown part. It runs after the test is done.
     print("\n[TEARDOWN] Test finished, cleaning up.")
