@@ -12,13 +12,16 @@ class ValidateServiceGX(ValidateBaseService):
     Class that handles validation using Great Expectations.
     """
 
-    def __init__(self):
+    def __init__(self, context_root_dir: str = None):
         super().__init__()
-
+        self.context_root_dir = context_root_dir
 
     def validate(self, df: DataFrame, dataset_name: str) -> bool:
         # Load your manual config, it will look for the name "great_expectations"
-        context = gx.get_context()
+        if self.context_root_dir:
+            context = gx.get_context(context_root_dir = self.context_root_dir)
+        else:
+            context = gx.get_context()
 
         ds = context.data_sources.get(SPARK_DATASOURCE_NAME)
 

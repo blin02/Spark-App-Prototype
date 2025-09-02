@@ -83,7 +83,7 @@ class Container(containers.DeclarativeContainer):
 
     validation_service = providers.Singleton(ValidateServiceGX)
 
-    ingest_donation_service = providers.Singleton(IngestDonation1Service, validation_service = validation_service)
+    ingest_donation1_service = providers.Singleton(IngestDonation1Service, validation_service = validation_service)
 
     ingest_donation2_service = providers.Singleton(IngestDonation2Service)
 
