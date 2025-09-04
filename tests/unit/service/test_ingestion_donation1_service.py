@@ -31,11 +31,11 @@ def test_ingest_valid_donation_data(ingestion_service, tmp_path, mocker):
     schema = ["donor_id", "campaign_id", "amount", "timestamp"]
     input_data = [
         ("d1", "campaign_1", "100.0", "2024-01-01T12:00:00"),
-        ("d2", "campaign_1", "300.0", "2024-01-02T10:30:00")
+        ("d2", "campaign_2", "300.0", "2024-01-02T10:30:00")
     ]
     output_data = [
         ("d1", "campaign_1", 100.0, "2024-01-01T12:00:00"),
-        ("d2", "campaign_1", 300.0, "2024-01-02T10:30:00")
+        ("d2", "campaign_2", 300.0, "2024-01-02T10:30:00")
     ]
     df_input = ingestion_service.spark.createDataFrame(input_data, schema)
     df_expected = ingestion_service.spark.createDataFrame(output_data, schema)

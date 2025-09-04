@@ -39,7 +39,7 @@ class IngestDonation2Service(IngestBaseService):
         SELECT
             donor_id,
             event_id,
-            CAST(amount AS FLOAT) AS amount,
+            CAST(amount AS DOUBLE) AS amount,
             timestamp
         FROM donation_raw        
         ''')
