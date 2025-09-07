@@ -51,7 +51,7 @@ fluent_datasources:
         batch_definitions:
           whole_df:
             type: batch_definition_whole_dataframe
-      donation_clean:
+      donation_transformed:
         type: dataframe
         batch_definitions:
           whole_df:

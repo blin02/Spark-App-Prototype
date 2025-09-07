@@ -6,11 +6,11 @@ from service.ingest_donation2_service import IngestDonation2Service
 from service.validate_service_gx import ValidateServiceGX
 from util import spark_util
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def validation_service():
     yield ValidateServiceGX("src/great_expectations")
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def ingestion_service(validation_service):
 
     # The 'yield' keyword is used to pass the object to the test.

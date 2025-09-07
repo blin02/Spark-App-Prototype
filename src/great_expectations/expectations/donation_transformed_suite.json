@@ -1,5 +1,5 @@
 {
-    "name": "donation1_suite",
+    "name": "donation_transformed_suite",
     "expectations": [
         {
             "type": "expect_table_columns_to_match_ordered_list",

@@ -12,7 +12,7 @@ class TransformDonataionService(TransformBaseService):
 
     def __init__(self, validation_service: ValidateBaseService):
         super().__init__(validation_service)
-        self.dataset_name = "donation_clean"
+        self.dataset_name = "donation_transformed"
 
 #    def ingest_data(self, input_path: str, input_file_type: DataFormat, output_path: str):
 

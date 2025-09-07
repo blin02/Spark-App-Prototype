@@ -1,36 +1,72 @@
-import unittest
+import shutil
+import pytest
+from pathlib import Path
+from constant.spark_constants import DataFormat
+from service.transform_donation_service import TransformDonataionService
+from service.validate_service_gx import ValidateServiceGX
 from util import spark_util
-from pyspark.sql import SparkSession
-from service import transform_donation_service
 
 
-# class TestTransformEnigmaService(unittest.TestCase):
-#
-#     def setUp(self):
-#         self.spark = SparkSession.builder.appName("donation_transform_service").getOrCreate()
-#         donation_test_data_path = 'tests/resources/donations_1.json'
-#
-#         spark.util.read_dataframe(spark: SparkSession, source_path: str, file_type: str, read_options: dict = None):
-#
-#         self.raw_enigma_biz_df = self.spark.read.parquet(enigma_biz_path)
-#         self.raw_enigma_txn_df = self.spark.read.parquet (enigma_txn_path)
-#
-#         self.enigma_biz = transform_enigma_service.TransformEnigmaBizRaw()
-#         #self.enigma_txn = transform_enigma_service.TransformEnigmaTxnRaw()
-#         self.enigma_delivery_date = "20229415"
-#
-#
-#     def test_enigma_biz_transform(self):
-#         actual_enigma_biz_etl = self.enigma_biz.transform_dataframe(self.raw_enigma_biz_df, self.enigma_delivery_date)
-#         expected_enigma_biz_etl_path = 'tests/resources/enigma_business/outputs/etl.parquet'
-#         expected_enigma_biz_etl = self.spark.read.parquet(expected_enigma_biz_etl_path)
-#
-#         self.assertEquals(expected_enigma_biz_etl.exceptAll(actual_enigma_biz_etl).count(), 0)
-#
-#     def test_enigma_txn_transform(self):
-#         actual_enigma_txn_etl = self.enigma_txn.transform_dataframe(self.raw_enigma_txn_df, self.enigna_delivery_date)
-#
-#         expected_enigma_txn_etl_path = 'tests/resources/enigma_txn/outputs/etl.parquet'
-#         expected_enigma_txn_etl = self.spark.read.parquet(expected_enigma_txn_etl_path)
-#
-#         self.assertEquals(expected_enigma_txn_etl.excoptAll(actual_enigma_txn_etl).count(), 0)
+@pytest.fixture(scope="module")
+def validation_service():
+    yield ValidateServiceGX("src/great_expectations")
+
+@pytest.fixture(scope="module")
+def transform_donation_service(validation_service):
+
+    # The 'yield' keyword is used to pass the object to the test.
+    # Code before 'yield' is the setup part.
+    print("\n[SETUP] Creating a new IngestDonationService instance")
+
+    yield TransformDonataionService(validation_service)
+
+    # Code after 'yield' is the teardown part. It runs after the test is done.
+    print("\n[TEARDOWN] Test finished, cleaning up.")
+
+
+def test_transform_valid_donation_data(transform_donation_service: TransformDonataionService, tmp_path, mocker):
+    """
+    Test case for valid donation data
+    """
+
+    # Sample valid data
+    schema = ["donor_id", "campaign_id", "amount", "timestamp"]
+    input_data = [
+        ("d1", "campaign_1", 100.0, "2024-01-01T12:00:00"),
+        ("d2", "campaign_2", 300.0, "2024-01-02T10:30:00")
+    ]
+
+    schema_output = ["donor_id", "campaign_id", "amount", "timestamp", "donation_date"]
+    output_data = [
+        ("d1", "campaign_1", 100.0, "2024-01-01T12:00:00", "2024-01-01"),
+        ("d2", "campaign_2", 300.0, "2024-01-02T10:30:00", "2024-01-02")
+    ]
+    df_input = transform_donation_service.spark.createDataFrame(input_data, schema)
+    df_expected = transform_donation_service.spark.createDataFrame(output_data, schema_output)
+
+    mock_get_data = mocker.patch("service.transform_donation_service.spark_util.read_dataframe")
+    mock_get_data.return_value = df_input
+
+    mock_save_data = mocker.patch("service.transform_donation_service.spark_util.write_dataframe")
+
+    input_path, input_file_type,  = "", DataFormat.JSON
+    output_path =  f"{tmp_path}/donations_transformed.parquet"
+
+    # 2. Spy on the save method to capture its arguments, We are targeting the save method on the DataFrameWriter class.
+    spy_on_write = mocker.spy(spark_util, "write_dataframe")
+
+    transform_donation_service.transform(input_path, input_file_type, output_path)
+
+    #    First, get the arguments the spy was called with.
+    #    call_args[0] is a tuple of positional args. The first one is the DataFrame itself.
+    #    call_args[1] is a dict of keyword args.
+    call_args = spy_on_write.call_args
+    df_output = call_args[0][0]  # This is the DataFrame the function tried to save
+
+    df_output.show()
+
+    mock_get_data.assert_called_once()
+    mock_save_data.assert_called_once()
+    assert df_output.count() == 2
+    assert df_expected.exceptAll(df_output).count() == 0
+    assert df_output.exceptAll(df_expected).count() == 0
