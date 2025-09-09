@@ -1,7 +1,7 @@
 {
-    "name": "donation1_raw_suite",
+    "name": "donation2_raw_suite",
     "expectations": [
-        {_
+        {
             "type": "expect_table_columns_to_match_ordered_list",
             "kwargs": {"column_list": ["donor_id", "event_id", "amount", "timestamp"]}
         },

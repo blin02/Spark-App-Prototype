@@ -1,43 +1,22 @@
 from pyspark.sql import SparkSession, DataFrame
-#from util import devexchange_util
 from constant import spark_constants
 from constant.spark_constants import WriteMode, DataFormat
 
 
-# def get_onelake_spark_session(app_name=None, client_id=None, client_secret=None, dev_exchange_api_url=None, api_env=None, hadoop_version="2.8"):
-#
-#     """This function returns spark session that can access any OneLake Direct Write S3 bucket as well regular LOB S3 bucket.
-#     It requires the following pre-installed in EMR cluster: onelake-s3-client_hadoop-<Hadoop version>_<Scala vers ion>-<lib version>.
-#     Currently onelake-s3-client_hadoop-2.8_2.11-1.3.jar or onelake-s3-client_emr_hadoop-3.2_2.12-1.0.1.jar depends on the Hadoop version
-#     Follow instruction here: https://github.cloud.capitalone.com/onelake/onelake- -s3-cli 1ent/tree/hadoop-3.2
-#
-#     @param app_name: The application name
-#     @param client_id: The client ID of the exchange App used to retrieve the Bear token
-#     @param client_secret: The client secret of the exchange App used to retrieve the Bear token
-#     @param dev_exchange_api_url:
-#     Gparam api_env:
-#     @param hadoop_version:
-#
-#     @return: spark session object
-#     """
-#
-#     spark = None
-#
-#     oauth_token = devexchange_util.get_exchange_access_token(client_id, client_secret, dev_exchange_api_url)
-#
-#     onelake_s3_client = spark_constants.ONELAKE_S3_CLIENT_LIB_HADOOP
-#
-#
-#     spark = SparkSession.builder.appName(app_name) \
-#         .config("spark.hadoop.fS.s3a.s3.client.factory.impl", onelake_s3_client) \
-#         .config("spark.hadoop.fs.s3a.server-side encryption-algorithm", "AES256") \
-#         .config("spark.hadoop.fs.s3a.connection.maximum", 100) \
-#         .config("environment", api_env.upper()) \
-#         .config("appToken", oauth_token) \
-#         .getOrCreate()
-#
-#
-#     return spark
+def get_spark_session(app_name: str, master="local[*]") -> SparkSession:
+    """
+    Function that get or create a Spark session.
+
+    :param app_name: Application name
+    :return: a SparkSession object
+    """
+
+    spark_session = SparkSession.builder \
+        .appName(app_name) \
+        .master(master) \
+        .getOrCreate()
+
+    return spark_session
 
 
 def read_dataframe(spark: SparkSession, source_path: str, file_type: DataFormat, read_options: dict = None):

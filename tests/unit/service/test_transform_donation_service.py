@@ -70,3 +70,27 @@ def test_transform_valid_donation_data(transform_donation_service: TransformDona
     assert df_output.count() == 2
     assert df_expected.exceptAll(df_output).count() == 0
     assert df_output.exceptAll(df_expected).count() == 0
+
+
+def test_ingest_missing_column_donation_data(transform_donation_service, tmp_path, mocker):
+    """
+    Test case for validating donation data with missing columns
+    """
+
+    # Sample valid data
+    schema_invalid = ["donor_id", "campaign_id", "amount"]
+    input_data = [
+        ("d1", "campaign_1", 100.0),
+        ("d2", "campaign_1", 300.0)
+    ]
+
+    df_input = transform_donation_service.spark.createDataFrame(input_data, schema_invalid)
+
+    mock_get_data = mocker.patch("service.ingest_donation1_service.spark_util.read_dataframe")
+    mock_get_data.return_value = df_input
+
+    input_path, input_file_type,  = "", DataFormat.JSON
+    output_path =  f"{tmp_path}/donations1_raw.parquet"
+
+    with pytest.raises(Exception):
+        transform_donation_service.ingest_data(input_path, input_file_type, output_path)

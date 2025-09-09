@@ -1,6 +1,4 @@
-import shutil
 import pytest
-from pathlib import Path
 from constant.spark_constants import DataFormat
 from service.ingest_donation2_service import IngestDonation2Service
 from service.validate_service_gx import ValidateServiceGX
