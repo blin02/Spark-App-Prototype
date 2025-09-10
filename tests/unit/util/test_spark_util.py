@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 import os
@@ -11,6 +13,12 @@ from constant.spark_constants import DataFormat, WriteMode
 from util import spark_util
 
 TEST_APP_NAME = "PyTestSparkApp"
+
+@pytest.fixture (scope="module")
+def resource_dir():
+    tests_dir_path = Path(__file__).parent.parent.parent.absolute()
+
+    yield  tests_dir_path / "resources"
 
 @pytest.fixture (scope="module")
 def spark_session():
@@ -37,22 +45,21 @@ def test_get_spark_session(spark_session):
     assert spark_session.conf.get("spark.app.name") == TEST_APP_NAME
     assert spark_session.conf.get("spark.master") == "local[*]"
 
-def test_read_dataframe_invalid_file_type(spark_session, df_sample_data):
-    df_expected = df_sample_data
+def test_read_dataframe_invalid_file_type(spark_session, resource_dir):
 
     file_type = "txt"
-    file_path = 'tests/unit/resources/donations_1.txt'
+    file_path = f'{resource_dir}/donations_1.txt'
     #read_options = {"multiLine": 'True'}
 
     # Passing a text value (not even one of the DataFormat options) to the file_type
     with pytest.raises(AttributeError):
         df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
 
-def test_read_dataframe_json(spark_session, df_sample_data):
+def test_read_dataframe_json(spark_session, df_sample_data, resource_dir):
     df_expected = df_sample_data
 
     file_type = DataFormat.JSON
-    file_path = 'tests/unit/resources/donations_1.json'
+    file_path = f'{resource_dir}/donations_1.json'
     read_options = {"multiLine": 'True'}
 
     df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type, read_options=read_options)
@@ -61,11 +68,11 @@ def test_read_dataframe_json(spark_session, df_sample_data):
     assert df.exceptAll(df_expected)
     assert df_expected.exceptAll(df)
 
-def test_read_dataframe_csv(spark_session, df_sample_data):
+def test_read_dataframe_csv(spark_session, df_sample_data, resource_dir):
     df_expected = df_sample_data
 
     file_type = DataFormat.CSV
-    file_path = "tests/unit/resources/donations_1.csv"
+    file_path = f"{resource_dir}/donations_1.csv"
 
     df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
 
@@ -81,9 +88,9 @@ def test_read_dataframe_csv(spark_session, df_sample_data):
     assert df.exceptAll(df_expected)
     assert df_expected.exceptAll(df)
 
-def test_read_dataframe_invalid_file_path(spark_session):
+def test_read_dataframe_invalid_file_path(spark_session, resource_dir):
     file_type = DataFormat.JSON
-    file_path = 'tests/unit/resources/xyz.json'
+    file_path = f'{resource_dir}/xyz.json'
 
     with pytest.raises(AnalysisException):
         df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
