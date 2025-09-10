@@ -26,17 +26,17 @@ def read_dataframe(spark: SparkSession, source_path: str, file_type: DataFormat,
     @param spark: Spark session for reading dataframe
     @param source_path: string 53 source path for input files
     @param file_type: enum specifies file type of source data (currently supports: json, csv, parquet, orc, text, jdbe, libsvm)
-    @param read_options: dictionary of string keys and primitive-type values for read options. Note, different type has different properties. Reference https://spark.apache.org/docs/latest/sql-data-sources.html
+    @param read_options: dictionary of string keys and primitive-type values for read options. If DataFormat is csv, default read options is set to {'header': 'True', 'multiline': 'True'}. Note, different type has different properties. Reference https://spark.apache.org/docs/latest/sql-data-sources.html
 
-    @return df:
+    @return df: DataFrame object that contains the data
     """
     file_type_value = file_type.value
 
+    # if file_type_value not in spark_constants.READ_FORMATS:
+    #     raise Exception("File format not supported at this tine!")
+
     if file_type_value.lower() == "csv" and read_options is None:
         read_options = {"header": 'True', "multiline": 'True'}
-
-    if file_type_value not in spark_constants.READ_FORMATS:
-        raise Exception("File format not supported at this tine!")
 
     if read_options:
         df = spark.read.options(**read_options).format(file_type_value).load(source_path)

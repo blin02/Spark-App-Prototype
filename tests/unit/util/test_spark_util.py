@@ -7,7 +7,7 @@ import unittest
 from pyspark.errors.exceptions.captured import AnalysisException
 from pyspark.sql import SparkSession
 
-from constant.spark_constants import DataFormat
+from constant.spark_constants import DataFormat, WriteMode
 from util import spark_util
 
 TEST_APP_NAME = "PyTestSparkApp"
@@ -37,6 +37,17 @@ def test_get_spark_session(spark_session):
     assert spark_session.conf.get("spark.app.name") == TEST_APP_NAME
     assert spark_session.conf.get("spark.master") == "local[*]"
 
+def test_read_dataframe_invalid_file_type(spark_session, df_sample_data):
+    df_expected = df_sample_data
+
+    file_type = "txt"
+    file_path = 'tests/unit/resources/donations_1.txt'
+    #read_options = {"multiLine": 'True'}
+
+    # Passing a text value (not even one of the DataFormat options) to the file_type
+    with pytest.raises(AttributeError):
+        df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
+
 def test_read_dataframe_json(spark_session, df_sample_data):
     df_expected = df_sample_data
 
@@ -55,8 +66,15 @@ def test_read_dataframe_csv(spark_session, df_sample_data):
 
     file_type = DataFormat.CSV
     file_path = "tests/unit/resources/donations_1.csv"
-    read_options = {"header": "True", "multiLine": "True"}
 
+    df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
+
+    assert df.count() == df_expected.count()
+    assert df.exceptAll(df_expected)
+    assert df_expected.exceptAll(df)
+
+    #Test again with read options which will overwrite the default one for csv, result should be the same
+    read_options = {"header": "True", "multiLine": "True"}
     df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type, read_options=read_options)
 
     assert df.count() == df_expected.count()
@@ -81,6 +99,27 @@ def test_write_dataframe_parquet(spark_session, df_sample_data, tmp_path):
     file_path = f'{tmp_path}/test_write_dataframe_output.parquet'
 
     spark_util.write_dataframe(df=df_sample_data, dest_path=file_path, write_format=file_type)
+
+    df_output = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
+
+    assert df_output.count() == df_sample_data.count()
+    assert df_output.exceptAll(df_sample_data)
+    assert df_output.exceptAll(df_sample_data)
+
+    # Test error if file already exists, it should throw exception
+    with pytest.raises(AnalysisException):
+        spark_util.write_dataframe(df=df_sample_data, dest_path=file_path, write_format=file_type, write_mode=WriteMode.ERROR_IF_EXISTS)
+
+def test_write_dataframe_parquet_with_custom_partions(spark_session, df_sample_data, tmp_path):
+    """
+    Tests writing dataframe as parquet. It also reads back the saved parquet file using the read_dataframe function
+    and verify the results. So this test actually tests the write_dataframe and read_dataframe for parquet format
+    at the same time.
+    """
+    file_type = DataFormat.PARQUET
+    file_path = f'{tmp_path}/test_write_dataframe_output.parquet'
+
+    spark_util.write_dataframe(df=df_sample_data, dest_path=file_path, write_format=file_type, partitions=2)
 
     df_output = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
 
