@@ -3,83 +3,87 @@ import pytest
 import os
 import shutil
 import unittest
+
+from pyspark.errors.exceptions.captured import AnalysisException
 from pyspark.sql import SparkSession
+
+from constant.spark_constants import DataFormat
 from util import spark_util
 
+TEST_APP_NAME = "PyTestSparkApp"
 
-def test_get_spark_session():
-    app_name = "PyTestSparkApp"
-    spark_session = spark_util.get_spark_session(app_name)
+@pytest.fixture (scope="module")
+def spark_session():
+    yield spark_util.get_spark_session(TEST_APP_NAME)
 
+@pytest.fixture (scope="module")
+def df_sample_data(spark_session):
+    # Sample valid data
+    schema = ["donor_id", "campaign_id", "amount", "timestamp"]
+    expected_data = [
+        ("donor_1", "campain_1", "10", "2023-01-01T10:00:00Z"),
+        ("donor_2", "campain_1", "10", "2023-01-01T11:00:00Z"),
+        ("donor_3", "campain_1", "10", "2023-01-02T09:00:00Z"),
+        ("donor_1", "campain_2", "10", "2023-02-01T10:00:00Z"),
+        ("donor_2", "campain_2", "10", "2023-02-01T11:00:00Z"),
+        ("donor_3", "campain_3", "10", "2023-02-01T10:00:00Z")
+    ]
+
+    yield spark_session.createDataFrame(expected_data, schema)
+
+
+def test_get_spark_session(spark_session):
     assert isinstance(spark_session, SparkSession)
-    assert spark_session.conf.get("spark.app.name") == app_name
+    assert spark_session.conf.get("spark.app.name") == TEST_APP_NAME
     assert spark_session.conf.get("spark.master") == "local[*]"
 
+def test_read_dataframe_json(spark_session, df_sample_data):
+    df_expected = df_sample_data
 
-# class TestSparkUtil(unittest. TestCase):
-#
-#     def setUp(self):
-#         self.spark = SparkSession.builder.appName("spark_util").getOrCreate()
-#
-#         self.write_output_dest_path_parquet = 'tests/resources/spark_util/etl_parquet_output'
-#         self.write_output_dest_path_csv = 'tests/resources/spark_ut1l/etl_csv_output'
-#
-#         self.spark_util = spark_util
-#
-#
-#     def test_read_dataframe_csv(self):
-#         file_type = 'csv'
-#         df_path = 'tests/resources/enigma_business/outputs/etl.csv'
-#
-#         read_options = {"header": 'True', "multiLine": 'True'}
-#         expected_df = self.spark.read.options(**read_options).format(file_type).load(df_path)
-#
-#         actual_df = self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=file_type)
-#
-#         self.assertEquals(expected_df.exceptAll(actual_df).count(), 0)
-#
-#     def test_read_dataframe_parquet(self):
-#         file_type = 'parquet'
-#         df_path = 'tests/resources/enigma_business/inputs/raw.parquet'
-#
-#         expected_df = self.spark.read.format(file_type).load(df_path)
-#
-#         actual_df = self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=file_type)
-#
-#         self.assertEquals(expected_df.exceptAll(actual_df).count(), 0)
-#
-#
-#     def test_read_dataframe_error(self):
-#         file_type ='random_file_type'
-#         df_path = 'tests/resources/enigma_business/outputs/etl.csv'
-#
-#         with self.assertRaises(Exception) as context:
-#             self.spark_util.read_dataframe(spark=self.spark, source_path=df_path, file_type=file_type)
-#
-#         self.assertTrue("File format not supported at this time!" in str(context.exception))
-#
-#
-#     def test_write_dataframe_parquet(self):
-#         file_type = 'parquet'
-#         df_path = 'tests/resources/enigma_business/outputs/etl.parquet'
-#
-#         df_to_write = self.spark.read.format(file_type).load(df_path)
-#         self.spark_util.write_dataframe(df=df_to_write, dest_path=self.write_output_dest_path_parquet, write_format=file_type, partitions=1)
-#         output_df = self.spark.read.parquet(self.write_output_dest_path_parquet)
-#
-#         self.assertEquals(df_to_write.exceptAll(output_df).count(), 0)
-#         shutil.rmtree(self.write_output_dest_path_parquet)
-#
-#
-#     def test_write_dataframe_csv(self):
-#         file_type = 'csv'
-#         df_path = 'tests/resources/enigma_business/outputs/etl.parquet'
-#
-#         df_to_write = self.spark.read.format('parquet').load(df_path)
-#         self.spark_util.write_dataframe(df=df_to_write, dest_path=self.write_output_dest_path_csv, write_format=file_type, partitions=1, write_options={"header": "True"})
-#
-#         output_df = self.spark.read.csv(self.write_output_dest_path_csv, header=True, schema=df_to_write.schema)
-#
-#         self.assertEquals(df_to_write.exceptAll(output_df).count(), 0)
-#
-#         shutil.rmtree(self.write_output_dest_path_csv)
+    file_type = DataFormat.JSON
+    file_path = 'tests/unit/resources/donations_1.json'
+    read_options = {"multiLine": 'True'}
+
+    df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type, read_options=read_options)
+
+    assert df.count() == df_expected.count()
+    assert df.exceptAll(df_expected)
+    assert df_expected.exceptAll(df)
+
+def test_read_dataframe_csv(spark_session, df_sample_data):
+    df_expected = df_sample_data
+
+    file_type = DataFormat.CSV
+    file_path = "tests/unit/resources/donations_1.csv"
+    read_options = {"header": "True", "multiLine": "True"}
+
+    df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type, read_options=read_options)
+
+    assert df.count() == df_expected.count()
+    assert df.exceptAll(df_expected)
+    assert df_expected.exceptAll(df)
+
+def test_read_dataframe_invalid_file_path(spark_session):
+    file_type = DataFormat.JSON
+    file_path = 'tests/unit/resources/xyz.json'
+
+    with pytest.raises(AnalysisException):
+        df = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
+
+
+def test_write_dataframe_parquet(spark_session, df_sample_data, tmp_path):
+    """
+    Tests writing dataframe as parquet. It also reads back the saved parquet file using the read_dataframe function
+    and verify the results. So this test actually tests the write_dataframe and read_dataframe for parquet format
+    at the same time.
+    """
+    file_type = DataFormat.PARQUET
+    file_path = f'{tmp_path}/test_write_dataframe_output.parquet'
+
+    spark_util.write_dataframe(df=df_sample_data, dest_path=file_path, write_format=file_type)
+
+    df_output = spark_util.read_dataframe(spark=spark_session, source_path=file_path, file_type=file_type)
+
+    assert df_output.count() == df_sample_data.count()
+    assert df_output.exceptAll(df_sample_data)
+    assert df_output.exceptAll(df_sample_data)
