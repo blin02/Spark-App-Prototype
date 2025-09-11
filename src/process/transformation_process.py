@@ -1,5 +1,7 @@
 import argparse
-from constant.pipeline import DONATION_RAW_FILE_NAME, DONATION_PER_DAY_FILE_NAME, DONATION_CLEAN_FILE_NAME
+import sys
+
+from constant.pipeline import DONATION_PER_DAY_FILE_NAME, DONATION_CLEAN_FILE_NAME
 from container.main_container import Container
 from service.transform_donation_service import TransformDonataionService
 from constant.spark_constants import WriteMode, DataFormat, READ_FORMATS
@@ -24,10 +26,10 @@ def transform(source_data_path: str, input_file_type: str, output_dir_path: str,
 
     print("******** Process Ends ******")
 
-
-if __name__ == "__main__":
-
-    arg_parser = argparse.ArgumentParser(description="")
+def main(argv=None):
+    # If argv is None, use the actual command-line arguments
+    if argv is None:
+        argv = sys.argv[1:]
 
     # Setup expected argument parameters
     arg_parser = argparse.ArgumentParser(description="")
@@ -36,6 +38,10 @@ if __name__ == "__main__":
     arg_parser.add_argument('--input_file_type', required=True, metavar= '<file_type>', choices=READ_FORMATS)
     arg_parser.add_argument('--env', default='local', metavar='<env>')
 
-    args, unknown = arg_parser.parse_known_args()
+    args, unknown = arg_parser.parse_known_args(argv)
 
     transform(args.source_data_path, args.input_file_type, args.output_dir_path, args.env)
+
+
+if __name__ == "__main__":
+    main()

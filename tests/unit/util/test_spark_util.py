@@ -1,24 +1,11 @@
-from pathlib import Path
-
 import pytest
-
-import os
-import shutil
-import unittest
 
 from pyspark.errors.exceptions.captured import AnalysisException
 from pyspark.sql import SparkSession
-
 from constant.spark_constants import DataFormat, WriteMode
 from util import spark_util
 
 TEST_APP_NAME = "PyTestSparkApp"
-
-@pytest.fixture (scope="module")
-def resource_dir():
-    tests_dir_path = Path(__file__).parent.parent.parent.absolute()
-
-    yield  tests_dir_path / "resources"
 
 @pytest.fixture (scope="module")
 def spark_session():

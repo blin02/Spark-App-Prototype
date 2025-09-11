@@ -1,5 +1,7 @@
 import importlib
 import os
+from pathlib import Path
+
 from dependency_injector import providers, containers
 from service.base_service import BaseService
 from service.ingest_donation2_service import IngestDonation2Service
@@ -81,7 +83,8 @@ class Container(containers.DeclarativeContainer):
     # load default setting (for local env)
     config.from_dict(default.config)
 
-    validation_service = providers.Singleton(ValidateServiceGX)
+    gx_context_root_dir = f"{Path(__file__).parent.parent.absolute()}/great_expectations"
+    validation_service = providers.Singleton(ValidateServiceGX, context_root_dir = gx_context_root_dir)
 
     ingest_donation1_service = providers.Singleton(IngestDonation1Service, validation_service = validation_service)
 

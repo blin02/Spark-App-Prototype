@@ -1,4 +1,5 @@
 import argparse
+import sys
 
 from constant.pipeline import DONATION_RAW_FILE_NAME
 from constant.service_mapper import DONATION_SERVICE_MAPPER
@@ -25,10 +26,10 @@ def ingestion_process(source_data_path: str, file_type: str, output_dir_path: st
 
     print("******** Process Ends ******")
 
-
-if __name__ == "__main__":
-
-    argparser = argparse.ArgumentParser(description="")
+def main(argv=None):
+    # If argv is None, use the actual command-line arguments
+    if argv is None:
+        argv = sys.argv[1:]
 
     # Setup expected argument parameters
     arg_parser = argparse.ArgumentParser(description="")
@@ -39,6 +40,9 @@ if __name__ == "__main__":
     arg_parser.add_argument('--env', default='local', metavar='<env>')
 
     # Parse expected argument parameters
-    args, unknown = arg_parser.parse_known_args()
+    args, unknown = arg_parser.parse_known_args(argv)
 
     ingestion_process(args.source_data_path, args.file_type, args.output_dir_path, args.data_source, args.env)
+
+if __name__ == "__main__":
+    main()

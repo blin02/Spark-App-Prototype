@@ -1,14 +1,7 @@
-import shutil
 import pytest
-from pathlib import Path
 from constant.spark_constants import DataFormat
 from service.ingest_donation1_service import IngestDonation1Service
-from service.validate_service_gx import ValidateServiceGX
 from util import spark_util
-
-@pytest.fixture(scope="module")
-def validation_service():
-    yield ValidateServiceGX("src/great_expectations")
 
 @pytest.fixture(scope="module")
 def ingestion_service(validation_service):

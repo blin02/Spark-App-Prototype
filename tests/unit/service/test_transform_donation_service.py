@@ -1,15 +1,7 @@
-import shutil
 import pytest
-from pathlib import Path
 from constant.spark_constants import DataFormat
 from service.transform_donation_service import TransformDonataionService
-from service.validate_service_gx import ValidateServiceGX
 from util import spark_util
-
-
-@pytest.fixture(scope="module")
-def validation_service():
-    yield ValidateServiceGX("src/great_expectations")
 
 @pytest.fixture(scope="module")
 def transform_donation_service(validation_service):
@@ -62,8 +54,6 @@ def test_transform_valid_donation_data(transform_donation_service: TransformDona
     #    call_args[1] is a dict of keyword args.
     call_args = spy_on_write.call_args
     df_output = call_args[0][0]  # This is the DataFrame the function tried to save
-
-    df_output.show()
 
     mock_get_data.assert_called_once()
     mock_save_data.assert_called_once()
