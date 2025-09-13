@@ -8,3 +8,5 @@ secret_management:
 
 aws:
   region: "east"
+
+validation_config: "great_expectations"

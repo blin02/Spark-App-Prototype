@@ -8,5 +8,7 @@ config = {
     },
     "aws": {
         "region": "west"
-    }
+    },
+
+    "validation_config": "great_expectations"
 }
