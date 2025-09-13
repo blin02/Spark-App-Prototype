@@ -1,0 +1,10 @@
+env: "qa"
+
+secret_management:
+  chamber_id: ""
+  vault_role: ""
+  key_of_spark_app_client_id: ""
+  key_of_spark_app_client_secret: ""
+
+aws:
+  region: "east"

@@ -8,12 +8,14 @@ from service.ingest_donation1_service import IngestBaseService
 from constant.spark_constants import WriteMode, DataFormat, READ_FORMATS
 import service
 
-def ingestion_process(source_data_path: str, file_type: str, output_dir_path: str, data_source: str, env: str):
+def ingestion_process(source_data_path: str, file_type: str, output_dir_path: str, data_source: str, app_config_path: str):
     print("******* Process starts ******")
 
     file_type_enum = DataFormat(DataFormat[file_type.upper()])
 
-    container = Container(env)
+    container = Container(app_config_path)
+
+    container2 = Container(app_config_path)
 
     #ingest_service = container.ingest_donation_service()
 
@@ -37,12 +39,13 @@ def main(argv=None):
     arg_parser.add_argument('--output_dir_path', required=True, metavar='<output_dir_path>')
     arg_parser.add_argument('--file_type', required=True, metavar= '<file_type>', choices=READ_FORMATS)
     arg_parser.add_argument ('--data_source', required=True, metavar='<data_source>')
-    arg_parser.add_argument('--env', default='local', metavar='<env>')
+    arg_parser.add_argument('--app_config_path', required=False, metavar='<app_config_path>')
+    #arg_parser.add_argument('--env', default='local', metavar='<env>')
 
     # Parse expected argument parameters
     args, unknown = arg_parser.parse_known_args(argv)
 
-    ingestion_process(args.source_data_path, args.file_type, args.output_dir_path, args.data_source, args.env)
+    ingestion_process(args.source_data_path, args.file_type, args.output_dir_path, args.data_source, args.app_config_path)
 
 if __name__ == "__main__":
     main()
