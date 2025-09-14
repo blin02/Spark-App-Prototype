@@ -1,3 +1,5 @@
+from pathlib import Path
+
 config = {
     "env": "local",
     "secret_management": {
@@ -10,5 +12,5 @@ config = {
         "region": "west"
     },
 
-    "validation_config": "great_expectations"
+    "validation_config": "../great_expectations"
 }

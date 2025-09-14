@@ -15,10 +15,6 @@ def ingestion_process(source_data_path: str, file_type: str, output_dir_path: st
 
     container = Container(app_config_path)
 
-    container2 = Container(app_config_path)
-
-    #ingest_service = container.ingest_donation_service()
-
     ingest_service: IngestBaseService = container.dispatcher().get_service(DONATION_SERVICE_MAPPER[data_source])()
 
     output_path = f"{output_dir_path}/{DONATION_RAW_FILE_NAME}"
