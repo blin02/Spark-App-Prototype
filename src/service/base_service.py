@@ -1,5 +1,11 @@
 from abc import ABCMeta, abstractmethod, ABC
+import logging
 
+# Configure the logging system for the entire application
+logging.basicConfig(
+    level=logging.INFO  # Set the lowest level to capture all messages
+    # format='%(asctime)s - %(name)-10s - %(levelname)-8s - %(message)s'
+)
 
 class BaseService(ABC):
     """
@@ -11,5 +17,6 @@ class BaseService(ABC):
     __metaclass__ = ABCMeta
 
     def __init__(self):
+        self.logger = logging.getLogger(self.__class__.__name__)
         pass
 
