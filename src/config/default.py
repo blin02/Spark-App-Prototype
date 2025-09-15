@@ -18,18 +18,15 @@ app_config = {
 
 logging_config = {
     "version": 1,
-    "disable_existing_loggers": "false",
+    "disable_existing_loggers": False,
 
-    # "handlers": {
-    #     "console": {
-    #         "class": "logging.StreamHandler",
-    #         "formatter": "simple",
-    #         "stream": "ext://sys.stdout"
-    #     }
-    # },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler"
+        }
+    },
 
     "root": {
-        "level": "INFO"
-        # "handlers": ["console"]
+        "level": "DEBUG"
     }
 }
