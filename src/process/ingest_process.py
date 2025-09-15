@@ -13,7 +13,7 @@ from config import logging_setup
 logging_setup.setup()
 logger = logging.getLogger(__name__)
 
-def ingestion_process(source_data_path: str, file_type: str, output_dir_path: str, data_source: str, app_config_path: str):
+def ingestion_process(source_data_path: str, file_type: str, output_dir_path: str, data_source: str, app_config_path: str = None):
     logger.info("******* Process starts ******")
 
     file_type_enum = DataFormat(DataFormat[file_type.upper()])
@@ -39,7 +39,7 @@ def main(argv=None):
     arg_parser.add_argument('--output_dir_path', required=True, metavar='<output_dir_path>')
     arg_parser.add_argument('--file_type', required=True, metavar= '<file_type>', choices=READ_FORMATS)
     arg_parser.add_argument ('--data_source', required=True, metavar='<data_source>')
-    arg_parser.add_argument('--app_config_path', required=False, metavar='<app_config_path>')
+    arg_parser.add_argument('--app_config_path', required=False, default=None, metavar='<app_config_path>')
     #arg_parser.add_argument('--env', default='local', metavar='<env>')
 
     # Parse expected argument parameters

@@ -22,8 +22,7 @@ def test_ingest_process_valid_data(source_data_path, tmp_path):
 
     file_type = DataFormat.JSON.value
     data_source = DATASOURCE_DONATION_1
-    env = DEFAULT_ENV
-    ingest_process.ingestion_process(source_data_path, file_type, tmp_path, data_source, env)
+    ingest_process.ingestion_process(source_data_path, file_type, tmp_path, data_source)
 
     result_path = f"{tmp_path}/{DONATION_RAW_FILE_NAME}"
     df = spark_util.read_dataframe(spark_util.get_spark_session(APPLICATION_NAME), result_path, DataFormat.PARQUET)
@@ -35,13 +34,12 @@ def test_main_valid_data(source_data_path, tmp_path):
     output_dir_path = str(tmp_path)
     file_type = DataFormat.JSON.value
     data_source = DATASOURCE_DONATION_1
-    env = DEFAULT_ENV
 
     simulated_args = ["--source_data_path", source_data_path,
                       "--output_dir_path", output_dir_path,
                       "--file_type", file_type,
-                      "--data_source", data_source,
-                      "--env", env]
+                      "--data_source", data_source
+                      ]
 
     ingest_process.main(simulated_args)
 
@@ -50,13 +48,12 @@ def test_main_missing_column(resource_dir, tmp_path):
     output_dir_path = str(tmp_path)
     file_type = DataFormat.JSON.value
     data_source = DATASOURCE_DONATION_1
-    env = DEFAULT_ENV
 
     simulated_args = ["--source_data_path", source_data_path,
                       "--output_dir_path", output_dir_path,
                       "--file_type", file_type,
-                      "--data_source", data_source,
-                      "--env", env]
+                      "--data_source", data_source
+                      ]
 
     with pytest.raises(AnalysisException):
         ingest_process.main(simulated_args)

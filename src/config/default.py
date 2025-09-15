@@ -11,8 +11,7 @@ app_config = {
     "aws": {
         "region": "west"
     },
-
-    "validation_config": "../great_expectations"
+    "validation_config": f"{Path(__file__).parent.parent.absolute()}/great_expectations"
 }
 
 

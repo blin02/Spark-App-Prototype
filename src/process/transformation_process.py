@@ -12,7 +12,7 @@ from config import logging_setup
 logging_setup.setup()
 logger = logging.getLogger(__name__)
 
-def transform(source_data_path: str, input_file_type: str, output_dir_path: str, app_config_path: str):
+def transform(source_data_path: str, input_file_type: str, output_dir_path: str, app_config_path: str = None):
 
     logger.info("******* Process starts ******")
 
