@@ -86,7 +86,7 @@ class Container(containers.DeclarativeContainer):
     config = providers.Configuration(strict=True)
     
     # load default setting (for local env), settings will be overwritten when Container is constructed based on config path
-    config.from_dict(default.config)
+    config.from_dict(default.app_config)
 
     # ingest_donation_service = providers.Singleton(IngestDonationService, secret_service=secret_service)
 

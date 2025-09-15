@@ -7,9 +7,14 @@ from container.main_container import Container
 from service.ingest_donation1_service import IngestBaseService
 from constant.spark_constants import WriteMode, DataFormat, READ_FORMATS
 import service
+import logging
+from config import logging_setup
+
+logging_setup.setup()
+logger = logging.getLogger(__name__)
 
 def ingestion_process(source_data_path: str, file_type: str, output_dir_path: str, data_source: str, app_config_path: str):
-    print("******* Process starts ******")
+    logger.info("******* Process starts ******")
 
     file_type_enum = DataFormat(DataFormat[file_type.upper()])
 
@@ -21,8 +26,7 @@ def ingestion_process(source_data_path: str, file_type: str, output_dir_path: st
 
     ingest_service.ingest_data(source_data_path, file_type_enum, output_path)
 
-
-    print("******** Process Ends ******")
+    logger.info("******** Process Ends ******")
 
 def main(argv=None):
     # If argv is None, use the actual command-line arguments

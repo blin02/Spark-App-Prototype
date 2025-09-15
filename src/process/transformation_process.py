@@ -5,10 +5,16 @@ from constant.pipeline import DONATION_PER_DAY_FILE_NAME, DONATION_CLEAN_FILE_NA
 from container.main_container import Container
 from service.transform_donation_service import TransformDonataionService
 from constant.spark_constants import WriteMode, DataFormat, READ_FORMATS
+import logging
+
+from config import logging_setup
+
+logging_setup.setup()
+logger = logging.getLogger(__name__)
 
 def transform(source_data_path: str, input_file_type: str, output_dir_path: str, app_config_path: str):
 
-    print("******* Process starts ******")
+    logger.info("******* Process starts ******")
 
     file_type_enum = DataFormat(DataFormat[input_file_type.upper()])
 
@@ -22,7 +28,7 @@ def transform(source_data_path: str, input_file_type: str, output_dir_path: str,
     output_path_donation_per_day = f"{output_dir_path}/{DONATION_PER_DAY_FILE_NAME}"
     transform_service.get_donation_per_day(df_transformed, output_path_donation_per_day)
 
-    print("******** Process Ends ******")
+    logger.info("******** Process Ends ******")
 
 def main(argv=None):
     # If argv is None, use the actual command-line arguments

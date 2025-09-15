@@ -1,0 +1,16 @@
+version: 1
+disable_existing_loggers: false
+
+#formatters:
+#  simple:
+#    format: "%(levelname)-8s [%(name)s] %(message)s"
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    formatter: simple
+    stream: ext://sys.stdout
+
+root:
+  level: DEBUG
+  handlers: [console]

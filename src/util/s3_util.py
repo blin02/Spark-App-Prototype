@@ -8,6 +8,7 @@ from boto3 import resource
 import logging
 from constant.common_constants import ENV_VARIABLE_KEY
 
+logger = logging.getLogger(__name__)
 
 def get_list_keys(s3_client: boto3.client, bucket: str, source_dir_key: str):
     keys = []
@@ -34,8 +35,8 @@ def download_files(s3_client: boto3.client, bucket: str, source_dir_key: str, ou
     for obj in objects:
         key = obj["Kеу"]
         path, filename = os.path.split(key)
-        print("key: " + key)
-        print("output: " + (output_dir_path + filename))
+        logger.info("key: " + key)
+        logger.info("output: " + (output_dir_path + filename))
         s3_client.download_file(bucket, key, output_dir_path + filename)
 
 

@@ -36,7 +36,7 @@ class ValidateServiceGX(ValidateBaseService):
 
         validation = batch.validate(expect = suite, result_format =  ResultFormat.BASIC)
 
-        self.logger("Validation Success:", validation.success)
+        self.logger.info(f"Validation Success: {validation.success}")
 
         if not validation.success:
             self.show_validation_results(validation)
@@ -49,5 +49,5 @@ class ValidateServiceGX(ValidateBaseService):
         for res in validation.results:
             if not res.success:
                 cfg = res.expectation_config  # the expectation definition
-                self.logger(f"Expectation: {cfg.type} {cfg.kwargs}")
-                self.logger("  -> Success:", res.success)
+                self.logger.warn(f"Expectation: {cfg.type} {cfg.kwargs}")
+                self.logger.warn("  -> Success:", res.success)
