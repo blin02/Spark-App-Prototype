@@ -14,17 +14,6 @@ from service.transform_donation_service import TransformDonataionService
 from service.validate_service_gx import ValidateServiceGX
 
 
-def get_env_config_module():
-    config_module = None
-    env = os.getenv(ENV_VARIABLE_KEY)
-    
-    if env:
-        #root_package = __name__.split(".")[0]
-        #config_module = importlib.import_module(f"{root_package}.config.{env}")
-        config_module = importlib.import_module(f"config.{env}")
-
-    return config_module
-
 class ServiceDispatcher:
     """
     This class mainly provides functions to get the right service based on the class type.
@@ -87,8 +76,6 @@ class Container(containers.DeclarativeContainer):
     
     # load default setting (for local env), settings will be overwritten when Container is constructed based on config path
     config.from_dict(default.app_config)
-
-    # ingest_donation_service = providers.Singleton(IngestDonationService, secret_service=secret_service)
 
     dispatcher = providers.Singleton(ServiceDispatcher, __self__)
 
