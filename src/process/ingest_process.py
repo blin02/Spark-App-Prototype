@@ -4,7 +4,8 @@ import sys
 from constant.pipeline import DONATION_RAW_FILE_NAME
 from constant.service_mapper import DONATION_SERVICE_MAPPER
 from container.main_container import Container
-from service.ingest_donation1_service import IngestBaseService
+from service.ingest_base_service import IngestBaseService
+from service.ingest_donation1_service import IngestDonation1Service
 from constant.spark_constants import WriteMode, DataFormat, READ_FORMATS
 import service
 import logging
@@ -20,9 +21,11 @@ def ingestion_process(source_data_path: str, file_type: str, output_dir_path: st
 
     container = Container(app_config_path)
 
-    ingest_service: IngestBaseService = container.dispatcher().get_service(DONATION_SERVICE_MAPPER[data_source])()
+    ingest_service = container.dispatcher().get_service(DONATION_SERVICE_MAPPER[data_source])
 
     output_path = f"{output_dir_path}/{DONATION_RAW_FILE_NAME}"
+
+    logger.info(output_path)
 
     ingest_service.ingest_data(source_data_path, file_type_enum, output_path)
 

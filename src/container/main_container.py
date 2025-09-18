@@ -41,7 +41,7 @@ class ServiceDispatcher:
         services_found = [service for service in services if issubclass(service.cls, cls)]
 
         if services_found is not None and len(services_found) > 0:
-            return services_found[0]
+            return services_found[0]()
         else:
             return None
 
@@ -49,7 +49,10 @@ class ServiceDispatcher:
 class Container(containers.DeclarativeContainer):
     """
     A container is collection of providers: configuration provider, service provider, etc.
-    It can be used to manage dependency ingestion, configuration management, object wiring, and more
+    It can be used to manage dependency ingestion, configuration management, object wiring, and more.
+
+    Note, any member or static functions won't be exposed to users, that's why we create a ServiceDispatcher to
+    help get service we want based on the class type.
     """
 
     def __new__(cls, config_path = None):
