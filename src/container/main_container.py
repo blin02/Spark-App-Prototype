@@ -94,4 +94,11 @@ class Container(containers.DeclarativeContainer):
 
         cls.ingest_donation2_service = providers.Singleton(IngestDonation2Service, validation_service=cls.validation_service)
 
+        # The Selector chooses which provider to use based on the config
+        cls.ingest_service = providers.Selector(
+            cls.config.data_source,
+            donation_1 = cls.ingest_donation1_service,
+            donation_2 = cls.ingest_donation2_service
+        )
+
         cls.transform_service = providers.Singleton(TransformDonataionService, validation_service=cls.validation_service)

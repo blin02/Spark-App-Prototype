@@ -13,5 +13,11 @@ class ValidateBaseService(BaseService):
         super().__init__()
 
     @abstractmethod
-    def validate(self, df: DataFrame, dataset_name: str):
+    def validate(self, df: DataFrame, **kwargs):
+        """
+        Validates the schema and value of the data in the DataFrame object.
+        :param df: the DataFrame object that contains the data to be validated
+        :param kwargs: dynamic named arguments (keyworded variables). Can be passed in a dictionary
+        :return:
+        """
         raise NotImplementedError

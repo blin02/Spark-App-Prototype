@@ -22,7 +22,7 @@ def test_ingest_process_valid_data(source_data_path, tmp_path):
 
     file_type = DataFormat.JSON.value
     data_source = DATASOURCE_DONATION_1
-    ingest_process.ingestion_process(source_data_path, file_type, tmp_path, data_source)
+    ingest_process.ingest(source_data_path, file_type, tmp_path, data_source)
 
     result_path = f"{tmp_path}/{DONATION_RAW_FILE_NAME}"
     df = spark_util.read_dataframe(spark_util.get_spark_session(APPLICATION_NAME), result_path, DataFormat.PARQUET)

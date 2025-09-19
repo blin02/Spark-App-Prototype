@@ -18,25 +18,47 @@ def test_ingest_process_valid_data(source_data_path: str, tmp_path: Path, mocker
 
     """
     mock_container = mocker.patch("process.ingest_process.Container")
-    mock_service_dispatcher = mocker.MagicMock()
     mock_ingest_service = mocker.MagicMock()
 
     mock_container_instance = mock_container.return_value
-    mock_container_instance.dispatcher.return_value = mock_service_dispatcher
-    mock_service_dispatcher.get_service.return_value = mock_ingest_service
+    mock_container_instance.ingest_service.return_value = mock_ingest_service
 
     file_type = DataFormat.JSON.value
     data_source = DATASOURCE_DONATION_1
     output_dir_path = str(tmp_path)
 
-    ingest_process.ingestion_process(source_data_path, file_type, output_dir_path, data_source)
+    ingest_process.ingest(source_data_path, file_type, output_dir_path, data_source)
 
     mock_container.assert_called_once()
-    mock_container_instance.dispatcher.assert_called_once()
-    mock_service_dispatcher.get_service.assert_called_once()
 
     mock_ingest_service.ingest_data.assert_called_once_with(
         source_data_path,
         DataFormat.JSON,
         f"{output_dir_path}/{DONATION_RAW_FILE_NAME}"
+    )
+
+def test_main_valid_data(source_data_path, tmp_path, mocker):
+    output_dir_path = str(tmp_path)
+    file_type = DataFormat.PARQUET.value
+    app_config_path = None
+
+    simulated_args = ["--source_data_path", source_data_path,
+                      "--output_dir_path", output_dir_path,
+                      "--file_type", file_type,
+                      "--data_source", DATASOURCE_DONATION_1,
+                      "--app_config_path", app_config_path
+                      ]
+
+    mock_ingest = mocker.patch("process.ingest_process.ingest")
+
+    ingest_process.main(simulated_args)
+
+    mock_ingest.assert_called_once()
+
+    mock_ingest.assert_called_once_with(
+        source_data_path,
+        file_type,
+        output_dir_path,
+        DATASOURCE_DONATION_1,
+        app_config_path
     )

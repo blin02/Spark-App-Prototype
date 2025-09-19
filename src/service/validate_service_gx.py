@@ -16,7 +16,16 @@ class ValidateServiceGX(ValidateBaseService):
         super().__init__()
         self.context_root_dir = context_root_dir
 
-    def validate(self, df: DataFrame, dataset_name: str) -> bool:
+    def validate(self, df: DataFrame, dataset_name: str):
+        """
+        Validates the schema and value of the data in the DataFrame object.
+        :param df: the DataFrame object that contains the data to be validated
+
+        :param df:
+        :param dataset_name:
+        :return:
+        """
+
         # Load your manual config, it will look for the name "great_expectations"
         if self.context_root_dir:
             context = gx.get_context(context_root_dir = self.context_root_dir)
@@ -41,8 +50,6 @@ class ValidateServiceGX(ValidateBaseService):
         if not validation.success:
             self.show_validation_results(validation)
             raise RuntimeError("Data validation check failed")
-
-        return validation.success
 
     def show_validation_results(self, validation: ExpectationSuiteValidationResult):
         # Loop through each expectation result
