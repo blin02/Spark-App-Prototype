@@ -41,7 +41,7 @@ def test_transform_valid_donation_data(transform_donation_service: TransformDona
 
     mock_save_data = mocker.patch("service.transform_donation_service.spark_util.write_dataframe")
 
-    input_path, input_file_type,  = "", DataFormat.JSON
+    input_path, input_file_type,  = "", DataFormat.PARQUET
     output_path =  f"{tmp_path}/donations_transformed.parquet"
 
     # 2. Spy on the save method to capture its arguments, We are targeting the save method on the DataFrameWriter class.
@@ -79,8 +79,8 @@ def test_ingest_missing_column_donation_data(transform_donation_service, tmp_pat
     mock_get_data = mocker.patch("service.ingest_donation1_service.spark_util.read_dataframe")
     mock_get_data.return_value = df_input
 
-    input_path, input_file_type,  = "", DataFormat.JSON
+    input_path, input_file_type,  = "", DataFormat.PARQUET
     output_path =  f"{tmp_path}/donations1_raw.parquet"
 
     with pytest.raises(Exception):
-        transform_donation_service.ingest_data(input_path, input_file_type, output_path)
+        transform_donation_service.transform(input_path, input_file_type, output_path)

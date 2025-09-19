@@ -2,12 +2,8 @@ from pathlib import Path
 import pytest
 
 from constant.pipeline import DONATION_RAW_FILE_NAME, DONATION_CLEAN_FILE_NAME
-from constant.service_mapper import DATASOURCE_DONATION_1
 from constant.spark_constants import DataFormat
 from process import transformation_process
-from service.ingest_donation1_service import IngestDonation1Service
-from util import spark_util
-
 
 @pytest.fixture (scope="module")
 def source_data_path(resource_dir):

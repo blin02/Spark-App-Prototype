@@ -1,6 +1,6 @@
 from great_expectations import ResultFormat
 from great_expectations.core import ExpectationValidationResult, ExpectationSuiteValidationResult
-from service.validate_base_service import ValidateBaseService
+from service.validate_base_service import ValidateBaseService, ValidationException
 import great_expectations as gx
 from pyspark.sql import DataFrame
 
@@ -49,12 +49,12 @@ class ValidateServiceGX(ValidateBaseService):
 
         if not validation.success:
             self.show_validation_results(validation)
-            raise RuntimeError("Data validation check failed")
+            raise ValidationException("Data validation check failed")
 
     def show_validation_results(self, validation: ExpectationSuiteValidationResult):
         # Loop through each expectation result
         for res in validation.results:
             if not res.success:
                 cfg = res.expectation_config  # the expectation definition
-                self.logger.warn(f"Expectation: {cfg.type} {cfg.kwargs}")
-                self.logger.warn("  -> Success:", res.success)
+                self.logger.error(f"Expectation: {cfg.type} {cfg.kwargs}")
+                #self.logger.error(f"  -> Success: {res.success}")

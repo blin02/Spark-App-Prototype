@@ -1,10 +1,12 @@
 from abc import ABCMeta, abstractmethod, ABC
 from pyspark.sql import DataFrame
-from constant.spark_constants import DataFormat
-from service.base_service import BaseService
+from service.base_spark_service import BaseSparkService
 
+class ValidationException(Exception):
+    """Custom exception for data validation errors."""
+    pass
 
-class ValidateBaseService(BaseService):
+class ValidateBaseService(BaseSparkService):
     """
     Base class that all validation service classes should inherit from.
     """
@@ -18,6 +20,6 @@ class ValidateBaseService(BaseService):
         Validates the schema and value of the data in the DataFrame object.
         :param df: the DataFrame object that contains the data to be validated
         :param kwargs: dynamic named arguments (keyworded variables). Can be passed in a dictionary
-        :return:
+        :raises ValidationException: If the validation fails.
         """
         raise NotImplementedError

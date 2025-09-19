@@ -16,5 +16,4 @@ def resource_dir():
 def validation_service():
     project_dir_path = Path(__file__).parent.parent.absolute()
     gx_context_root_dir = f"{project_dir_path}/src/great_expectations"
-    print(gx_context_root_dir)
     return ValidateServiceGX(gx_context_root_dir)

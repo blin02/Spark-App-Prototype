@@ -35,10 +35,9 @@ class TransformDonataionService(TransformBaseService):
 
         df_transformed = df.withColumn("donation_date", to_date(col("timestamp")))
 
-        is_valid = self.validation_service.validate(df_transformed, self.dataset_name)
+        self.validation_service.validate(df_transformed, self.dataset_name)
 
-        if is_valid:
-            spark_util.write_dataframe(df_transformed, output_path, DataFormat.PARQUET)
+        spark_util.write_dataframe(df_transformed, output_path, DataFormat.PARQUET)
 
         return df_transformed
 

@@ -2,8 +2,7 @@ import pytest
 from pyspark.errors.exceptions.captured import AnalysisException
 from pyspark.sql.types import DoubleType
 from constant.common_constants import DEFAULT_ENV, APPLICATION_NAME
-from constant.pipeline import DONATION_RAW_FILE_NAME
-from constant.service_mapper import DATASOURCE_DONATION_1
+from constant.pipeline import DONATION_RAW_FILE_NAME, DATASOURCE_DONATION
 from constant.spark_constants import DataFormat
 from process import ingest_process
 from util import spark_util
@@ -21,7 +20,7 @@ def test_ingest_process_valid_data(source_data_path, tmp_path):
     """
 
     file_type = DataFormat.JSON.value
-    data_source = DATASOURCE_DONATION_1
+    data_source = DATASOURCE_DONATION[0]
     ingest_process.ingest(source_data_path, file_type, tmp_path, data_source)
 
     result_path = f"{tmp_path}/{DONATION_RAW_FILE_NAME}"
@@ -33,7 +32,7 @@ def test_ingest_process_valid_data(source_data_path, tmp_path):
 def test_main_valid_data(source_data_path, tmp_path):
     output_dir_path = str(tmp_path)
     file_type = DataFormat.JSON.value
-    data_source = DATASOURCE_DONATION_1
+    data_source = DATASOURCE_DONATION[0]
 
     simulated_args = ["--source_data_path", source_data_path,
                       "--output_dir_path", output_dir_path,
@@ -47,7 +46,7 @@ def test_main_missing_column(resource_dir, tmp_path):
     source_data_path = f"{resource_dir}/donations_1_missing_column.json"
     output_dir_path = str(tmp_path)
     file_type = DataFormat.JSON.value
-    data_source = DATASOURCE_DONATION_1
+    data_source = DATASOURCE_DONATION[1]
 
     simulated_args = ["--source_data_path", source_data_path,
                       "--output_dir_path", output_dir_path,

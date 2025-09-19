@@ -1,8 +1,7 @@
 from pathlib import Path
 import pytest
 
-from constant.pipeline import DONATION_RAW_FILE_NAME
-from constant.service_mapper import DATASOURCE_DONATION_1
+from constant.pipeline import DONATION_RAW_FILE_NAME, DATASOURCE_DONATION
 from constant.spark_constants import DataFormat
 from process import ingest_process
 from service.ingest_donation1_service import IngestDonation1Service
@@ -24,7 +23,7 @@ def test_ingest_process_valid_data(source_data_path: str, tmp_path: Path, mocker
     mock_container_instance.ingest_service.return_value = mock_ingest_service
 
     file_type = DataFormat.JSON.value
-    data_source = DATASOURCE_DONATION_1
+    data_source = DATASOURCE_DONATION[0]
     output_dir_path = str(tmp_path)
 
     ingest_process.ingest(source_data_path, file_type, output_dir_path, data_source)
@@ -40,12 +39,13 @@ def test_ingest_process_valid_data(source_data_path: str, tmp_path: Path, mocker
 def test_main_valid_data(source_data_path, tmp_path, mocker):
     output_dir_path = str(tmp_path)
     file_type = DataFormat.PARQUET.value
+    data_source = DATASOURCE_DONATION[0]
     app_config_path = None
 
     simulated_args = ["--source_data_path", source_data_path,
                       "--output_dir_path", output_dir_path,
                       "--file_type", file_type,
-                      "--data_source", DATASOURCE_DONATION_1,
+                      "--data_source", data_source,
                       "--app_config_path", app_config_path
                       ]
 
@@ -59,6 +59,6 @@ def test_main_valid_data(source_data_path, tmp_path, mocker):
         source_data_path,
         file_type,
         output_dir_path,
-        DATASOURCE_DONATION_1,
+        data_source,
         app_config_path
     )
