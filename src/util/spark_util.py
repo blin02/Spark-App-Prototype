@@ -13,10 +13,14 @@ def get_spark_session(app_name: str, master="local[*]") -> SparkSession:
     :return: a SparkSession object
     """
 
-    spark_session = SparkSession.builder \
-        .appName(app_name) \
-        .master(master) \
-        .getOrCreate()
+    spark_session = SparkSession.getActiveSession()
+
+    # Check if a Spark session is existing and matching the App name and master setting
+    if spark_session is None or not (spark_session.conf.get("spark.app.name") == app_name and spark_session.conf.get("spark.master") == master):
+        spark_session = SparkSession.builder \
+            .appName(app_name) \
+            .master(master) \
+            .getOrCreate()
 
     return spark_session
 
