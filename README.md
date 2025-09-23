@@ -55,12 +55,12 @@ Folder structure:
 
 
 ## Important Modules and Libraries
-- Interface and Class implementation: Python's **ABC module** is used to achieve this. Link: https://docs.python.org/3.9/library/abc.html
-- Dependency Injection: dependency-injector library is used to achieve Dependency Injection. Container is used to retrieve/inject the actual service implementation needed during runtime.
+- **Interface and Class implementation**: Python's **ABC module** is used to achieve this. Link: https://docs.python.org/3.9/library/abc.html
+- **Dependency Injection**: dependency-injector library is used to achieve Dependency Injection. Container is used to retrieve/inject the actual service implementation needed during runtime.
 Pypi link: https://pypi.org/project/dependency-injector/. Documentation: https://python-dependency-injector.ets-labs.org/ 
-- Schema validation: **Great Expectations** is an open-source Python library designed to help maintain data quality and validate data pipelines. It provides a framework for defining "Expectations" about your data. It supports Spark. Documentation: https://docs.greatexpectations.io/docs/core/introduction/. 
+- **Schema validation**: **Great Expectations** is an open-source Python library designed to help maintain data quality and validate data pipelines. It provides a framework for defining "Expectations" about your data. It supports Spark. Documentation: https://docs.greatexpectations.io/docs/core/introduction/. 
 I am not a big fan of Great Expectations. Its documentation is not clear and news users might find hard to get started.
-- Configuration: 
+- **Configuration**: 
   - Configurations for different environments are created in the [config](config) folder. Loading of config is handled by the "Container" class in the "process" folder, which inherits the "DeclarativeContainer" in the dependency-injector. 
   Configuration path can be passed to the entry point of the code or set as a environment variables. 
   - Logging configuration is not handled by Container. It could be set via environment variables (See [logging_setup.py](src/config/logging_setup.py))
