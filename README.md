@@ -3,7 +3,8 @@
 # 📋Overview:
 I've noticed that many Spark applications don't apply best practices. Spark applications are essentially software. 
 We should be able to apply the same coding best practices to Spark application as to the regular non-Spark applications.
-This project demonstrates software development coding best practices (ex, design patterns, object orientation programing, etc) in a Spark application.
+This project creates a simple ETL data pipeline that ingests and transforms donation data using Pyspark. 
+It demonstrates software development coding best practices by applying design patterns and object orientation programing principles. 
 
 
 ## 🔧 Components
