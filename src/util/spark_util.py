@@ -10,6 +10,14 @@ def get_spark_session(app_name: str, master="local[*]") -> SparkSession:
     Function that get or create a Spark session.
 
     :param app_name: Application name
+    :param master: master URL is the entry point that tells the Spark app where and how to run.
+        Default value is "local[*]". Master URL can also be set with --master flag via spark-submit.
+        Possible values:
+            1) "local[*]" -> run everything on this single machine.
+            2) "yarn" -> use YARN ResourceManager which is master node in Cluster mode
+            3) "spark://..." -> on Spark's own Standalone cluster manager
+            4) "mesos://..." -> on an Apache Mesos cluster
+            5) "k8s://..." -> on a Kubernetes cluster
     :return: a SparkSession object
     """
 
@@ -29,12 +37,12 @@ def read_dataframe(spark: SparkSession, source_path: str, file_type: DataFormat,
     """
     This function will read the data into a DataFrame from the specified source file.
     If the file_type is csv and there is no read_options passed, it will create read_options as {"header": 'True', "multiline": 'True'}
-    @param spark: Spark session for reading dataframe
-    @param source_path: string 53 source path for input files
-    @param file_type: enum specifies file type of source data (currently supports: json, csv, parquet, orc, text, jdbe, libsvm)
-    @param read_options: dictionary of string keys and primitive-type values for read options. If DataFormat is csv, default read options is set to {'header': 'True', 'multiline': 'True'}. Note, different type has different properties. Reference https://spark.apache.org/docs/latest/sql-data-sources.html
+    :param spark: Spark session for reading dataframe
+    :param source_path: string 53 source path for input files
+    :param file_type: enum specifies file type of source data (currently supports: json, csv, parquet, orc, text, jdbe, libsvm)
+    :param read_options: dictionary of string keys and primitive-type values for read options. If DataFormat is csv, default read options is set to {'header': 'True', 'multiline': 'True'}. Note, different type has different properties. Reference https://spark.apache.org/docs/latest/sql-data-sources.html
 
-    @return df: DataFrame object that contains the data
+    :return df: DataFrame object that contains the data
     """
     file_type_value = file_type.value
 
@@ -57,12 +65,12 @@ def write_dataframe(df: DataFrame, dest_path: str, write_format: DataFormat, wri
     """
     This function will write the data in DataFrame to specified output path and write format.
 
-    @param df: Dataframe to write
-    @param dest_path: String S3 destination path for output files
-    @param write_format: enum specifies file format that will be written
-    @param write_mode: String specifies writing mode (i.e. errorifexists, overvrite, append, ignore)
-    @param partitions: Number of partitions. If it is larger than the current partitions, it will re-partition; if smaller, it will coalesce.
-    @param write_options: dictionary of string keys and primitive-type values for write options
+    :param df: Dataframe to write
+    :param dest_path: String S3 destination path for output files
+    :param write_format: enum specifies file format that will be written
+    :param write_mode: String specifies writing mode (i.e. errorifexists, overvrite, append, ignore)
+    :param partitions: Number of partitions. If it is larger than the current partitions, it will re-partition; if smaller, it will coalesce.
+    :param write_options: dictionary of string keys and primitive-type values for write options
     """
 
     write_format_value = write_format.value
