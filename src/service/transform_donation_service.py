@@ -45,7 +45,7 @@ class TransformDonataionService(TransformBaseService):
 
         # 3. Group by the date column and sum the 'amount'
         # Method A.1: Group by the new 'transaction_day' column
-        df_result = df.groupBy("donation_date").sum()
+        df_result = df.groupBy("donation_date").agg(sum("amount")).alias("total_amount")
 
         spark_util.write_dataframe(df_result, output_path, DataFormat.PARQUET)
 
